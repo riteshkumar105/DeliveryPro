@@ -1,0 +1,1290 @@
+{% extends "base.html" %} {% block title %}Dashboard — {{ policy.worker_name }}
+| DeliveryPro{% endblock %} {% block content %}
+<section
+  class="predict-page"
+  style="justify-content: flex-start; padding-top: var(--space-3xl)"
+>
+  <!-- Header -->
+  <div class="predict-header">
+    <div
+      style="
+        display: inline-block;
+        padding: 6px 18px;
+        background: rgba(52, 211, 153, 0.1);
+        border: 1px solid rgba(52, 211, 153, 0.3);
+        border-radius: 50px;
+        font-size: 0.8rem;
+        color: var(--accent-green);
+        font-weight: 600;
+        margin-bottom: var(--space-md);
+      "
+    >
+      🛡 Policy Active — {{ policy.label }} Plan
+    </div>
+    <h1>
+      Welcome, <span class="gradient-text">{{ policy.worker_name }}</span>
+    </h1>
+    <p>
+      {{ policy.platform | title }} · Policy: {{ policy_id }} · Since {{
+      policy.purchased_on }}
+    </p>
+  </div>
+
+  <!-- Stats Cards -->
+  <div
+    style="
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-md);
+      width: 100%;
+      max-width: 720px;
+      margin-bottom: var(--space-xl);
+    "
+  >
+    <div
+      class="glass-card"
+      style="padding: var(--space-lg); text-align: center"
+    >
+      <p
+        style="
+          font-size: 0.75rem;
+          color: var(--text-muted);
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          margin-bottom: 6px;
+        "
+      >
+        Weekly Premium
+      </p>
+      <p
+        style="
+          font-size: 1.8rem;
+          font-weight: 800;
+          font-family: 'Poppins', sans-serif;
+          background: var(--gradient-accent);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        "
+      >
+        ₹{{ policy.premium }}
+      </p>
+      {% if policy.payment_status == 'paid' %}
+      <p
+        style="font-size: 0.72rem; color: var(--accent-green); margin-top: 4px"
+      >
+        ✅ Paid via {{ policy.payment_method | upper }}
+      </p>
+      {% else %}
+      <p style="font-size: 0.72rem; color: #fb923c; margin-top: 4px">
+        ⚠️ Payment pending
+      </p>
+      {% endif %}
+    </div>
+    <div
+      class="glass-card"
+      style="padding: var(--space-lg); text-align: center"
+    >
+      <p
+        style="
+          font-size: 0.75rem;
+          color: var(--text-muted);
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          margin-bottom: 6px;
+        "
+      >
+        Max Coverage
+      </p>
+      <p
+        style="
+          font-size: 1.8rem;
+          font-weight: 800;
+          font-family: 'Poppins', sans-serif;
+          color: var(--accent-cyan);
+        "
+      >
+        ₹{{ policy.max_payout }}
+      </p>
+      <p style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px">
+        per week
+      </p>
+    </div>
+    <div
+      class="glass-card"
+      style="padding: var(--space-lg); text-align: center"
+    >
+      <p
+        style="
+          font-size: 0.75rem;
+          color: var(--text-muted);
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          margin-bottom: 6px;
+        "
+      >
+        Total Claimed
+      </p>
+      <p
+        style="
+          font-size: 1.8rem;
+          font-weight: 800;
+          font-family: 'Poppins', sans-serif;
+          color: var(--accent-green);
+        "
+      >
+        ₹{{ policy.total_claimed }}
+      </p>
+      <p style="font-size: 0.72rem; color: var(--text-muted); margin-top: 4px">
+        lifetime
+      </p>
+    </div>
+  </div>
+
+  <!-- Risk Profile -->
+  {% if risk_profile.total_claims > 0 %}
+  <div style="width: 100%; max-width: 720px; margin-bottom: var(--space-xl)">
+    <div class="glass-card" style="padding: var(--space-lg)">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: var(--space-sm);
+        "
+      >
+        <div style="display: flex; align-items: center; gap: 12px">
+          <span style="font-size: 1.4rem">🤖</span>
+          <div>
+            <p style="font-weight: 700; font-size: 0.9rem; margin-bottom: 2px">
+              AI Risk Profile
+            </p>
+            <p style="font-size: 0.78rem; color: var(--text-muted)">
+              Based on your claim history
+            </p>
+          </div>
+        </div>
+        <div
+          style="padding:6px 16px;border-radius:50px;font-size:0.78rem;font-weight:700;
+          {% if risk_profile.risk_level == 'HIGH' %}background:rgba(248,113,113,0.15);border:1px solid rgba(248,113,113,0.3);color:#f87171;
+          {% elif risk_profile.risk_level == 'MEDIUM' %}background:rgba(251,191,36,0.15);border:1px solid rgba(251,191,36,0.3);color:#fbbf24;
+          {% else %}background:rgba(52,211,153,0.15);border:1px solid rgba(52,211,153,0.3);color:#34d399;{% endif %}"
+        >
+          {{ risk_profile.risk_level }} RISK
+        </div>
+      </div>
+      <div
+        style="
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: var(--space-md);
+          margin-top: var(--space-md);
+        "
+      >
+        <div style="text-align: center">
+          <p
+            style="
+              font-size: 1.2rem;
+              font-weight: 800;
+              color: var(--accent-blue);
+            "
+          >
+            {{ risk_profile.total_claims }}
+          </p>
+          <p style="font-size: 0.72rem; color: var(--text-muted)">
+            Total Claims
+          </p>
+        </div>
+        <div style="text-align: center">
+          <p
+            style="
+              font-size: 1.2rem;
+              font-weight: 800;
+              color: var(--accent-cyan);
+            "
+          >
+            {{ risk_profile.claim_frequency }}
+          </p>
+          <p style="font-size: 0.72rem; color: var(--text-muted)">
+            Claims This Week
+          </p>
+        </div>
+        <div style="text-align: center">
+          <p
+            style="
+              font-size: 1.2rem;
+              font-weight: 800;
+              color: var(--accent-green);
+            "
+          >
+            ₹{{ risk_profile.total_payout }}
+          </p>
+          <p style="font-size: 0.72rem; color: var(--text-muted)">
+            Total Paid Out
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Payout Tier Reference -->
+  <div style="width: 100%; max-width: 720px; margin-bottom: var(--space-xl)">
+    <div class="glass-card" style="padding: var(--space-lg)">
+      <p
+        style="
+          font-size: 0.72rem;
+          color: var(--text-muted);
+          text-transform: uppercase;
+          letter-spacing: 0.1em;
+          margin-bottom: var(--space-md);
+        "
+      >
+        📊 Payout Tiers — Based on Working Hours Lost
+      </p>
+      <div
+        style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px"
+      >
+        <div
+          style="
+            padding: 12px;
+            background: rgba(52, 211, 153, 0.08);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            border-radius: 12px;
+            text-align: center;
+          "
+        >
+          <p
+            style="
+              font-size: 0.72rem;
+              color: rgba(200, 215, 255, 0.5);
+              margin-bottom: 4px;
+            "
+          >
+            8+ hours
+          </p>
+          <p style="font-size: 1.1rem; font-weight: 800; color: #34d399">
+            ₹500
+          </p>
+          <p
+            style="
+              font-size: 0.68rem;
+              color: rgba(200, 215, 255, 0.4);
+              margin-top: 2px;
+            "
+          >
+            Full Day
+          </p>
+        </div>
+        <div
+          style="
+            padding: 12px;
+            background: rgba(79, 172, 254, 0.08);
+            border: 1px solid rgba(79, 172, 254, 0.2);
+            border-radius: 12px;
+            text-align: center;
+          "
+        >
+          <p
+            style="
+              font-size: 0.72rem;
+              color: rgba(200, 215, 255, 0.5);
+              margin-bottom: 4px;
+            "
+          >
+            5–8 hours
+          </p>
+          <p style="font-size: 1.1rem; font-weight: 800; color: #4facfe">
+            ₹300
+          </p>
+          <p
+            style="
+              font-size: 0.68rem;
+              color: rgba(200, 215, 255, 0.4);
+              margin-top: 2px;
+            "
+          >
+            Most of Day
+          </p>
+        </div>
+        <div
+          style="
+            padding: 12px;
+            background: rgba(251, 191, 36, 0.08);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            border-radius: 12px;
+            text-align: center;
+          "
+        >
+          <p
+            style="
+              font-size: 0.72rem;
+              color: rgba(200, 215, 255, 0.5);
+              margin-bottom: 4px;
+            "
+          >
+            2–5 hours
+          </p>
+          <p style="font-size: 1.1rem; font-weight: 800; color: #fbbf24">
+            ₹150
+          </p>
+          <p
+            style="
+              font-size: 0.68rem;
+              color: rgba(200, 215, 255, 0.4);
+              margin-top: 2px;
+            "
+          >
+            Half Day
+          </p>
+        </div>
+        <div
+          style="
+            padding: 12px;
+            background: rgba(251, 146, 60, 0.08);
+            border: 1px solid rgba(251, 146, 60, 0.2);
+            border-radius: 12px;
+            text-align: center;
+          "
+        >
+          <p
+            style="
+              font-size: 0.72rem;
+              color: rgba(200, 215, 255, 0.5);
+              margin-bottom: 4px;
+            "
+          >
+            &lt;2 hours
+          </p>
+          <p style="font-size: 1.1rem; font-weight: 800; color: #fb923c">₹50</p>
+          <p
+            style="
+              font-size: 0.68rem;
+              color: rgba(200, 215, 255, 0.4);
+              margin-top: 2px;
+            "
+          >
+            Partial
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Real-Time Check -->
+  <div style="width: 100%; max-width: 720px; margin-bottom: var(--space-xl)">
+    <div class="glass-card" style="padding: var(--space-xl)">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: var(--space-lg);
+        "
+      >
+        <span
+          style="
+            font-size: 1.8rem;
+            animation: floatSlow 3s ease-in-out infinite;
+          "
+          >🌐</span
+        >
+        <div>
+          <h3 style="font-size: 1rem; margin-bottom: 2px">
+            Live Real-Time Weather Check
+          </h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted)">
+            OpenWeatherMap One Call API 3.0 — actual hourly rainfall data
+          </p>
+        </div>
+        <div
+          style="
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+          "
+        >
+          <span
+            style="
+              width: 8px;
+              height: 8px;
+              border-radius: 50%;
+              background: #34d399;
+              animation: btnGlow 2s infinite;
+              display: inline-block;
+            "
+          ></span>
+          <span
+            style="
+              font-size: 0.72rem;
+              color: #34d399;
+              font-weight: 600;
+              letter-spacing: 0.05em;
+            "
+            >LIVE</span
+          >
+        </div>
+      </div>
+
+      <div
+        style="
+          display: flex;
+          gap: var(--space-md);
+          align-items: flex-end;
+          flex-wrap: wrap;
+          margin-bottom: var(--space-md);
+        "
+      >
+        <div
+          class="form-group"
+          style="margin-bottom: 0; flex: 1; min-width: 200px"
+        >
+          <label for="live-city">🏙️ Enter Your City</label>
+          <input
+            type="text"
+            id="live-city"
+            class="form-control"
+            placeholder="e.g. Mumbai, Delhi, Chennai"
+          />
+        </div>
+        <button
+          onclick="checkLive()"
+          class="btn btn-glow"
+          style="
+            padding: 14px 28px;
+            white-space: nowrap;
+            background: linear-gradient(135deg, #34d399, #22d3ee);
+          "
+        >
+          🌐 Check Live Now
+        </button>
+      </div>
+
+      <!-- Quick City Buttons -->
+      <div
+        style="
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-bottom: var(--space-md);
+        "
+      >
+        <p
+          style="
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            width: 100%;
+            margin-bottom: 2px;
+          "
+        >
+          Quick select:
+        </p>
+        {% for city in
+        ['Mumbai','Delhi','Chennai','Kolkata','Bangalore','Hyderabad','Pune','Guwahati']
+        %}
+        <button
+          onclick="document.getElementById('live-city').value='{{ city }}';checkLive();"
+          style="
+            padding: 4px 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-glass);
+            border-radius: 50px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+          "
+          onmouseover="this.style.borderColor='var(--accent-blue)';this.style.color='var(--accent-blue)';"
+          onmouseout="this.style.borderColor='var(--border-glass)';this.style.color='var(--text-secondary)';"
+        >
+          {{ city }}
+        </button>
+        {% endfor %}
+      </div>
+
+      <div
+        id="live-result"
+        style="display: none; margin-top: var(--space-lg)"
+      ></div>
+    </div>
+  </div>
+
+  <!-- Info Banner -->
+  <div style="width: 100%; max-width: 720px; margin-bottom: var(--space-xl)">
+    <div
+      style="
+        background: rgba(79, 172, 254, 0.06);
+        border: 1px solid rgba(79, 172, 254, 0.2);
+        border-radius: var(--radius-md);
+        padding: var(--space-md);
+        text-align: center;
+      "
+    >
+      <p style="font-size: 0.85rem; color: var(--text-secondary)">
+        🔍 Select claim type, choose district and date — AI checks real data and
+        detects fraud automatically.
+      </p>
+    </div>
+  </div>
+
+  <!-- Claim Type Selector -->
+  <div style="width: 100%; max-width: 720px; margin-bottom: var(--space-xl)">
+    <h3
+      style="
+        font-size: 1.1rem;
+        margin-bottom: var(--space-md);
+        text-align: center;
+      "
+    >
+      ⚡ What do you want to claim for?
+    </h3>
+    <div
+      style="
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-md);
+      "
+    >
+      <div
+        id="card-weather"
+        onclick="selectClaim('weather')"
+        style="
+          cursor: pointer;
+          padding: var(--space-xl);
+          background: rgba(255, 255, 255, 0.03);
+          border: 2px solid var(--accent-blue);
+          border-radius: var(--radius-lg);
+          text-align: center;
+          transition: all 0.3s;
+          box-shadow: 0 0 20px rgba(79, 172, 254, 0.2);
+        "
+      >
+        <span
+          style="
+            font-size: 3rem;
+            display: block;
+            margin-bottom: var(--space-md);
+            animation: floatSlow 4s ease-in-out infinite;
+          "
+          >🌧</span
+        >
+        <h3 style="font-size: 1rem; margin-bottom: 6px">Weather Claim</h3>
+        <p
+          style="
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: var(--space-md);
+          "
+        >
+          Rainfall &gt; 40mm trigger
+        </p>
+        <div
+          style="
+            background: rgba(79, 172, 254, 0.1);
+            border-radius: 50px;
+            padding: 6px 16px;
+            display: inline-block;
+          "
+        >
+          <span
+            style="
+              font-size: 0.82rem;
+              font-weight: 700;
+              color: var(--accent-blue);
+            "
+            >Up to ₹500</span
+          >
+        </div>
+      </div>
+      <div
+        id="card-aqi"
+        onclick="selectClaim('aqi')"
+        style="
+          cursor: pointer;
+          padding: var(--space-xl);
+          background: rgba(255, 255, 255, 0.03);
+          border: 1px solid var(--border-glass);
+          border-radius: var(--radius-lg);
+          text-align: center;
+          transition: all 0.3s;
+        "
+      >
+        <span
+          style="
+            font-size: 3rem;
+            display: block;
+            margin-bottom: var(--space-md);
+            animation: floatSlow 4s ease-in-out infinite;
+            animation-delay: -2s;
+          "
+          >🌫</span
+        >
+        <h3 style="font-size: 1rem; margin-bottom: 6px">AQI Claim</h3>
+        <p
+          style="
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: var(--space-md);
+          "
+        >
+          AQI &gt; 200 trigger
+        </p>
+        <div
+          style="
+            background: rgba(168, 85, 247, 0.1);
+            border-radius: 50px;
+            padding: 6px 16px;
+            display: inline-block;
+          "
+        >
+          <span
+            style="
+              font-size: 0.82rem;
+              font-weight: 700;
+              color: var(--accent-purple);
+            "
+            >Up to ₹500</span
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Check Panel -->
+  <div
+    class="glass-card reveal"
+    style="
+      width: 100%;
+      max-width: 720px;
+      padding: var(--space-xl);
+      margin-bottom: var(--space-2xl);
+    "
+  >
+    <!-- Weather Panel -->
+    <div id="panel-weather" style="display: block">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: var(--space-md);
+        "
+      >
+        <span style="font-size: 1.8rem">🌧</span>
+        <div>
+          <h3 style="font-size: 1rem; margin-bottom: 2px">
+            Weather Claim Check
+          </h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted)">
+            Select district and date — checks real rainfall data
+          </p>
+        </div>
+      </div>
+      <div
+        style="
+          background: rgba(79, 172, 254, 0.07);
+          border: 1px solid rgba(79, 172, 254, 0.2);
+          border-radius: var(--radius-md);
+          padding: 12px 16px;
+          margin-bottom: var(--space-lg);
+          font-size: 0.82rem;
+          color: var(--text-secondary);
+        "
+      >
+        🔍 <strong>Trigger:</strong> Rainfall &gt; 40mm → payout based on
+        intensity and hours lost (₹50 to ₹500)
+      </div>
+      <div
+        style="
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: var(--space-md);
+          margin-bottom: var(--space-md);
+        "
+      >
+        <div class="form-group" style="margin-bottom: 0">
+          <label for="weather-date">📅 Select Date</label>
+          <input type="date" id="weather-date" class="form-control" />
+        </div>
+        <div class="form-group" style="margin-bottom: 0">
+          <label for="weather-district-sel">📍 Select District</label>
+          <select id="weather-district-sel" class="form-control">
+            <option value="">-- Select District --</option>
+          </select>
+        </div>
+      </div>
+      <button
+        onclick="checkWeather()"
+        class="btn btn-glow"
+        style="padding: 14px 28px; width: 100%"
+      >
+        🌧 Check Rainfall
+      </button>
+      <div
+        id="weather-result"
+        style="display: none; margin-top: var(--space-xl)"
+      ></div>
+    </div>
+
+    <!-- AQI Panel -->
+    <div id="panel-aqi" style="display: none">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: var(--space-md);
+        "
+      >
+        <span style="font-size: 1.8rem">🌫</span>
+        <div>
+          <h3 style="font-size: 1rem; margin-bottom: 2px">AQI Claim Check</h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted)">
+            Select district and date — AI model predicts AQI
+          </p>
+        </div>
+      </div>
+      <div
+        style="
+          background: rgba(168, 85, 247, 0.07);
+          border: 1px solid rgba(168, 85, 247, 0.2);
+          border-radius: var(--radius-md);
+          padding: 12px 16px;
+          margin-bottom: var(--space-lg);
+          font-size: 0.82rem;
+          color: var(--text-secondary);
+        "
+      >
+        🔍 <strong>Trigger:</strong> AQI &gt; 200 → payout based on severity
+        (₹50 to ₹500)
+      </div>
+      <div
+        style="
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: var(--space-md);
+          margin-bottom: var(--space-md);
+        "
+      >
+        <div class="form-group" style="margin-bottom: 0">
+          <label for="aqi-date">📅 Select Date</label>
+          <input type="date" id="aqi-date" class="form-control" />
+        </div>
+        <div class="form-group" style="margin-bottom: 0">
+          <label for="aqi-district-sel">📍 Select AQI District</label>
+          <select id="aqi-district-sel" class="form-control">
+            <option value="">-- Select District --</option>
+          </select>
+        </div>
+      </div>
+      <button
+        onclick="checkAQI()"
+        class="btn btn-glow"
+        style="
+          padding: 14px 28px;
+          width: 100%;
+          background: linear-gradient(135deg, #a855f7, #4facfe);
+        "
+      >
+        🌫 Check AQI
+      </button>
+      <div
+        id="aqi-result"
+        style="display: none; margin-top: var(--space-xl)"
+      ></div>
+    </div>
+  </div>
+
+  <!-- Claims History -->
+  <div style="width: 100%; max-width: 720px; margin-bottom: var(--space-2xl)">
+    <h3 style="font-size: 1.1rem; margin-bottom: var(--space-lg)">
+      📋 Claims History
+    </h3>
+    {% if claims %}
+    <div style="display: flex; flex-direction: column; gap: var(--space-md)">
+      {% for claim in claims %}
+      <div class="glass-card" style="padding: var(--space-lg)">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+          "
+        >
+          <div>
+            <p style="font-weight: 700; font-size: 0.95rem; margin-bottom: 4px">
+              {% if claim.claim_type == 'weather' %}🌧{% else %}🌫{% endif %} {{
+              claim.claim_id }}
+            </p>
+            <p style="font-size: 0.8rem; color: var(--text-muted)">
+              {{ claim.date }} · {{ claim.district }}
+            </p>
+            <p
+              style="
+                font-size: 0.75rem;
+                color: var(--text-muted);
+                margin-top: 2px;
+              "
+            >
+              {% if claim.claim_type == 'weather' %} Weather · Rainfall: {{
+              claim.rainfall }}mm · {{ claim.hours_label }} lost {% else %} AQI
+              · AQI: {{ claim.aqi_val }} · {{ claim.hours_label }} lost {% endif
+              %}
+            </p>
+          </div>
+          <div style="text-align: right">
+            <p
+              style="
+                font-size: 1.3rem;
+                font-weight: 800;
+                color: var(--accent-green);
+              "
+            >
+              ₹{{ claim.payout }}
+            </p>
+            <p style="font-size: 0.78rem; color: var(--accent-green)">
+              {{ claim.status }}
+            </p>
+            {% if claim.risk_level %}
+            <p
+              style="font-size:0.68rem;margin-top:2px;
+                {% if claim.risk_level == 'HIGH' %}color:#f87171;
+                {% elif claim.risk_level == 'MEDIUM' %}color:#fbbf24;
+                {% else %}color:#34d399;{% endif %}"
+            >
+              {{ claim.risk_level }} risk
+            </p>
+            {% endif %}
+          </div>
+        </div>
+        <div
+          style="
+            margin-top: var(--space-md);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+          "
+        >
+          {% for t in claim.triggers %}
+          <span
+            style="
+              background: rgba(79, 172, 254, 0.1);
+              border: 1px solid rgba(79, 172, 254, 0.25);
+              color: var(--accent-blue);
+              padding: 4px 12px;
+              border-radius: 50px;
+              font-size: 0.78rem;
+              font-weight: 600;
+            "
+          >
+            {{ t.icon }} {{ t.message }}
+          </span>
+          {% endfor %}
+        </div>
+        <p
+          style="font-size: 0.75rem; color: var(--text-muted); margin-top: 8px"
+        >
+          {{ claim.timestamp }}
+        </p>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div
+      class="glass-card"
+      style="padding: var(--space-2xl); text-align: center"
+    >
+      <span
+        style="
+          font-size: 3rem;
+          display: block;
+          margin-bottom: var(--space-md);
+          opacity: 0.5;
+        "
+        >📭</span
+      >
+      <p style="color: var(--text-muted)">
+        No claims yet. Select a claim type above and check a date.
+      </p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div
+    style="
+      display: flex;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: var(--space-2xl);
+    "
+  >
+    <a href="/insurance" class="btn btn-outline">🛡 Buy Another Policy</a>
+    <a href="/main" class="back-link" style="display: flex; align-items: center"
+      >← Back to Home</a
+    >
+  </div>
+</section>
+{% endblock %} {% block scripts %}
+<script>
+  const policyId         = "{{ policy_id }}";
+  const weatherDistricts = {{ weather_districts | tojson }};
+  const aqiDistricts     = {{ aqi_districts | tojson }};
+
+  // Build dropdowns
+  function buildDropdowns() {
+    const wSel = document.getElementById('weather-district-sel');
+    const aSel = document.getElementById('aqi-district-sel');
+    weatherDistricts.forEach(function(d) {
+      const opt = document.createElement('option');
+      opt.value = d; opt.textContent = d;
+      wSel.appendChild(opt);
+    });
+    aqiDistricts.forEach(function(d) {
+      const opt = document.createElement('option');
+      opt.value = d; opt.textContent = d;
+      aSel.appendChild(opt);
+    });
+  }
+  buildDropdowns();
+
+  function selectClaim(type) {
+    const wCard = document.getElementById('card-weather');
+    const aCard = document.getElementById('card-aqi');
+    if (type === 'weather') {
+      wCard.style.border    = '2px solid var(--accent-blue)';
+      wCard.style.boxShadow = '0 0 20px rgba(79,172,254,0.2)';
+      wCard.style.transform = 'translateY(-4px)';
+      aCard.style.border    = '1px solid var(--border-glass)';
+      aCard.style.boxShadow = 'none';
+      aCard.style.transform = 'none';
+      document.getElementById('panel-weather').style.display = 'block';
+      document.getElementById('panel-aqi').style.display     = 'none';
+    } else {
+      aCard.style.border    = '2px solid var(--accent-purple)';
+      aCard.style.boxShadow = '0 0 20px rgba(168,85,247,0.2)';
+      aCard.style.transform = 'translateY(-4px)';
+      wCard.style.border    = '1px solid var(--border-glass)';
+      wCard.style.boxShadow = 'none';
+      wCard.style.transform = 'none';
+      document.getElementById('panel-aqi').style.display     = 'block';
+      document.getElementById('panel-weather').style.display = 'none';
+    }
+  }
+
+  function tierHTML(hours_lost) {
+    function isActive(min, max) {
+      return max === null ? hours_lost >= min : hours_lost >= min && hours_lost < max;
+    }
+    function cardStyle(min, max, color) {
+      const a = isActive(min, max);
+      return `background:${a?'rgba('+color+',0.2)':'rgba(255,255,255,0.03)'};border:1px solid ${a?'rgba('+color+',0.4)':'rgba(255,255,255,0.06)'};`;
+    }
+    function txtStyle(min, max, color) {
+      return `color:${isActive(min,max)?'rgb('+color+')':'rgba(200,215,255,0.3)'};`;
+    }
+    return `
+      <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px;margin-bottom:14px;">
+        <p style="font-size:0.72rem;color:rgba(200,215,255,0.5);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">Working Hours Lost</p>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+          <div style="padding:8px;border-radius:8px;text-align:center;${cardStyle(8,null,'52,211,153')}">
+            <p style="font-size:0.7rem;color:rgba(200,215,255,0.5);margin-bottom:2px;">8+ hrs</p>
+            <p style="font-size:0.85rem;font-weight:700;${txtStyle(8,null,'52,211,153')}">₹500</p>
+          </div>
+          <div style="padding:8px;border-radius:8px;text-align:center;${cardStyle(5,8,'79,172,254')}">
+            <p style="font-size:0.7rem;color:rgba(200,215,255,0.5);margin-bottom:2px;">5–8 hrs</p>
+            <p style="font-size:0.85rem;font-weight:700;${txtStyle(5,8,'79,172,254')}">₹300</p>
+          </div>
+          <div style="padding:8px;border-radius:8px;text-align:center;${cardStyle(2,5,'251,191,36')}">
+            <p style="font-size:0.7rem;color:rgba(200,215,255,0.5);margin-bottom:2px;">2–5 hrs</p>
+            <p style="font-size:0.85rem;font-weight:700;${txtStyle(2,5,'251,191,36')}">₹150</p>
+          </div>
+          <div style="padding:8px;border-radius:8px;text-align:center;${cardStyle(0.1,2,'251,146,60')}">
+            <p style="font-size:0.7rem;color:rgba(200,215,255,0.5);margin-bottom:2px;">&lt;2 hrs</p>
+            <p style="font-size:0.85rem;font-weight:700;${txtStyle(0.1,2,'251,146,60')}">₹50</p>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function fraudHTML(data) {
+    const icons = {
+      'DUPLICATE':'🔁','INACTIVE_MAX':'💤','HOURS_MISMATCH':'⏱',
+      'LOCATION_MISMATCH':'📍','SEASONAL_MISMATCH':'🗓','FREQUENCY_ABUSE':'🚨',
+      'BEHAVIORAL_ANOMALY':'🤖','WEEKEND_BIAS':'📅','FUTURE_DATE':'🔮','EXPIRED_CLAIM':'⌛'
+    };
+    return `
+      <div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.35);border-radius:16px;padding:20px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <span style="font-size:2rem;">${icons[data.fraud_code]||'🚫'}</span>
+          <div>
+            <p style="font-weight:700;color:#f87171;font-size:1rem;margin-bottom:2px;">🚫 Claim Rejected — Fraud Detected</p>
+            <p style="font-size:0.75rem;color:rgba(248,113,113,0.6);font-family:monospace;">Code: ${data.fraud_code} · Risk: ${data.risk_level}</p>
+          </div>
+        </div>
+        <div style="background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.2);border-radius:10px;padding:14px;margin-bottom:12px;">
+          <p style="font-size:0.88rem;color:rgba(248,113,113,0.9);line-height:1.6;">${data.fraud_reason}</p>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.78rem;color:rgba(200,215,255,0.5);">
+          <div>📍 District: <strong style="color:rgba(200,215,255,0.7);">${data.district}</strong></div>
+          <div>📅 Date: <strong style="color:rgba(200,215,255,0.7);">${data.date}</strong></div>
+          ${data.rainfall > 0 ? `<div>🌧 Rainfall: <strong style="color:rgba(200,215,255,0.7);">${data.rainfall}mm</strong></div>` : ''}
+          ${data.aqi > 0 ? `<div>🌫 AQI: <strong style="color:rgba(200,215,255,0.7);">${data.aqi}</strong></div>` : ''}
+        </div>
+        <p style="font-size:0.75rem;color:rgba(248,113,113,0.5);margin-top:12px;border-top:1px solid rgba(248,113,113,0.15);padding-top:10px;">
+          Contact support with Policy ID: ${policyId}
+        </p>
+      </div>`;
+  }
+
+  function checkWeather() {
+    const dateVal = document.getElementById('weather-date').value;
+    const dist    = document.getElementById('weather-district-sel').value;
+    if (!dateVal) { alert('Please select a date first.'); return; }
+    if (!dist)    { alert('Please select your district.'); return; }
+
+    const btn = event.target;
+    btn.textContent = '⏳ Checking...';
+    btn.disabled    = true;
+
+    const fd = new FormData();
+    fd.append('date', dateVal);
+    fd.append('claim_type', 'weather');
+    fd.append('district_selected', dist);
+
+    fetch('/check_trigger/' + policyId, { method:'POST', body:fd })
+      .then(r => r.json())
+      .then(data => {
+        const box = document.getElementById('weather-result');
+        box.style.display = 'block';
+
+        if (data.fraud_detected) {
+          box.innerHTML = fraudHTML(data);
+        } else if (data.error || data.message) {
+          box.innerHTML = `<div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.3);border-radius:16px;padding:20px;text-align:center;"><span style="font-size:2rem;display:block;margin-bottom:12px;">⚠️</span><p style="color:#f87171;">${data.error||data.message}</p></div>`;
+        } else if (data.triggered) {
+          const hc = data.hours_lost >= 8 ? '#34d399' : data.hours_lost >= 5 ? '#4facfe' : data.hours_lost >= 2 ? '#fbbf24' : '#fb923c';
+          box.innerHTML = `
+            <div style="background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.3);border-radius:16px;padding:20px;">
+              <p style="font-size:1rem;font-weight:700;color:#34d399;margin-bottom:16px;">✅ Rain Claim Approved! ID: ${data.claim_id}</p>
+              ${tierHTML(data.hours_lost)}
+              <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(52,211,153,0.07);border:1px solid rgba(52,211,153,0.2);border-radius:12px;margin-bottom:12px;">
+                <span style="font-size:1.5rem;">🌧</span>
+                <div>
+                  <p style="font-weight:600;font-size:0.9rem;margin-bottom:2px;">Heavy Rain in ${data.district}</p>
+                  <p style="font-size:0.8rem;color:rgba(200,215,255,0.7);">Rainfall: <strong style="color:#34d399;">${data.rainfall}mm</strong> · Hours lost: <strong style="color:${hc};">${data.hours_label}</strong></p>
+                </div>
+                <p style="margin-left:auto;font-weight:800;color:#34d399;font-size:1.3rem;">+₹${data.total_payout}</p>
+              </div>
+              <p style="font-size:0.78rem;color:rgba(200,215,255,0.5);">💸 Auto-approved · ${data.hours_desc} · Refreshing in 4s...</p>
+            </div>`;
+          setTimeout(() => location.reload(), 4000);
+        } else {
+          box.innerHTML = `
+            <div style="background:rgba(79,172,254,0.06);border:1px solid rgba(79,172,254,0.2);border-radius:16px;padding:20px;text-align:center;">
+              <span style="font-size:2.5rem;display:block;margin-bottom:12px;">🌤</span>
+              <p style="font-weight:600;margin-bottom:8px;">No heavy rain on ${data.date} in ${data.district}</p>
+              <p style="font-size:0.85rem;color:rgba(200,215,255,0.6);">Rainfall: <strong>${data.rainfall}mm</strong> (threshold: 40mm)</p>
+              <p style="font-size:0.8rem;color:rgba(200,215,255,0.5);margin-top:8px;">Claim not triggered. Safe to work! 🚴</p>
+            </div>`;
+        }
+        btn.textContent = '🌧 Check Rainfall';
+        btn.disabled    = false;
+      })
+      .catch(err => {
+        console.error(err);
+        btn.textContent = '🌧 Check Rainfall';
+        btn.disabled    = false;
+      });
+  }
+
+  function checkAQI() {
+    const dateVal = document.getElementById('aqi-date').value;
+    const dist    = document.getElementById('aqi-district-sel').value;
+    if (!dateVal) { alert('Please select a date first.'); return; }
+    if (!dist)    { alert('Please select your AQI district.'); return; }
+
+    const btn = event.target;
+    btn.textContent = '⏳ Predicting AQI...';
+    btn.disabled    = true;
+
+    const fd = new FormData();
+    fd.append('date', dateVal);
+    fd.append('claim_type', 'aqi');
+    fd.append('district_selected', dist);
+
+    fetch('/check_trigger/' + policyId, { method:'POST', body:fd })
+      .then(r => r.json())
+      .then(data => {
+        const box = document.getElementById('aqi-result');
+        box.style.display = 'block';
+        const ac = data.aqi > 300 ? '#ef4444' : data.aqi > 200 ? '#a855f7' : '#fb923c';
+        const hc = data.hours_lost >= 8 ? '#34d399' : data.hours_lost >= 5 ? '#4facfe' : data.hours_lost >= 2 ? '#fbbf24' : '#fb923c';
+
+        if (data.fraud_detected) {
+          box.innerHTML = fraudHTML(data);
+        } else if (data.error) {
+          box.innerHTML = `<div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.3);border-radius:16px;padding:20px;text-align:center;"><span style="font-size:2rem;display:block;margin-bottom:12px;">⚠️</span><p style="color:#f87171;">${data.error}</p></div>`;
+        } else if (data.triggered) {
+          box.innerHTML = `
+            <div style="background:rgba(168,85,247,0.08);border:1px solid rgba(168,85,247,0.3);border-radius:16px;padding:20px;">
+              <p style="font-size:1rem;font-weight:700;color:#a855f7;margin-bottom:16px;">✅ AQI Claim Approved! ID: ${data.claim_id}</p>
+              ${tierHTML(data.hours_lost)}
+              <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(168,85,247,0.07);border:1px solid rgba(168,85,247,0.2);border-radius:12px;margin-bottom:12px;">
+                <span style="font-size:1.5rem;">🌫</span>
+                <div>
+                  <p style="font-weight:600;font-size:0.9rem;margin-bottom:2px;">Dangerous Air in ${data.district}</p>
+                  <p style="font-size:0.8rem;color:rgba(200,215,255,0.7);">AQI: <strong style="color:${ac};">${data.aqi}</strong> · Hours lost: <strong style="color:${hc};">${data.hours_label}</strong></p>
+                </div>
+                <p style="margin-left:auto;font-weight:800;color:#a855f7;font-size:1.3rem;">+₹${data.total_payout}</p>
+              </div>
+              <p style="font-size:0.78rem;color:rgba(200,215,255,0.5);">💸 Auto-approved · ${data.hours_desc} · Refreshing in 4s...</p>
+            </div>`;
+          setTimeout(() => location.reload(), 4000);
+        } else {
+          box.innerHTML = `
+            <div style="background:rgba(79,172,254,0.06);border:1px solid rgba(79,172,254,0.2);border-radius:16px;padding:20px;text-align:center;">
+              <span style="font-size:2.5rem;display:block;margin-bottom:12px;">😮‍💨</span>
+              <p style="font-weight:600;margin-bottom:8px;">Air quality acceptable on ${data.date} in ${data.district}</p>
+              <p style="font-size:0.85rem;color:rgba(200,215,255,0.6);">AQI: <strong style="color:${ac};">${data.aqi}</strong> (threshold: 200)</p>
+              <p style="font-size:0.8rem;color:rgba(200,215,255,0.5);margin-top:8px;">Claim not triggered. Safe to work! 🚴</p>
+            </div>`;
+        }
+        btn.textContent = '🌫 Check AQI';
+        btn.disabled    = false;
+      })
+      .catch(err => {
+        console.error(err);
+        btn.textContent = '🌫 Check AQI';
+        btn.disabled    = false;
+      });
+  }
+
+  // Live check function
+  function checkLive() {
+    const city = document.getElementById('live-city').value.trim();
+    if (!city) { alert('Please enter your city name.'); return; }
+
+    const box = document.getElementById('live-result');
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div style="text-align:center;padding:var(--space-xl);">
+        <span style="font-size:2rem;display:block;margin-bottom:12px;animation:floatSlow 1s ease-in-out infinite;">⏳</span>
+        <p style="color:var(--text-muted);font-size:0.9rem;">Fetching live data from OpenWeatherMap One Call API 3.0...</p>
+      </div>`;
+
+    fetch('/api/live_check/' + encodeURIComponent(city))
+      .then(r => r.json())
+      .then(data => {
+        if (data.error) {
+          box.innerHTML = `
+            <div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.3);border-radius:16px;padding:20px;text-align:center;">
+              <span style="font-size:2rem;display:block;margin-bottom:12px;">⚠️</span>
+              <p style="color:#f87171;">${data.error}</p>
+            </div>`;
+          return;
+        }
+
+        const triggered   = data.triggered;
+        const pc          = data.payout >= 500 ? '#34d399' : data.payout >= 300 ? '#4facfe' : data.payout >= 150 ? '#fbbf24' : data.payout > 0 ? '#fb923c' : 'rgba(200,215,255,0.4)';
+        const borderColor = triggered ? 'rgba(52,211,153,0.3)' : 'rgba(79,172,254,0.2)';
+        const bgColor     = triggered ? 'rgba(52,211,153,0.08)' : 'rgba(79,172,254,0.06)';
+        const headerColor = triggered ? '#34d399' : '#f0f4ff';
+        const headerText  = triggered ? `🌧 Disruption Detected — ₹${data.payout} Payout` : '✅ No Disruption Right Now';
+
+        // Hourly bar chart
+        let hourlyHTML = '';
+        if (data.hourly_detail && data.hourly_detail.length > 0) {
+          const maxRain = Math.max(...data.hourly_detail.map(h => h.rain_mm), 1);
+          hourlyHTML = `
+            <div style="margin-bottom:14px;">
+              <p style="font-size:0.72rem;color:rgba(200,215,255,0.4);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">📊 Hourly Rainfall (Next 12 hrs)</p>
+              <div style="display:flex;align-items:flex-end;gap:4px;height:70px;">
+                ${data.hourly_detail.map(h => {
+                  const height = h.rain_mm > 0 ? Math.max(8, (h.rain_mm/maxRain)*55) : 3;
+                  const color  = h.rain_mm >= 35 ? '#ef4444' : h.rain_mm >= 15 ? '#f87171' : h.rain_mm >= 7 ? '#fb923c' : h.rain_mm > 0 ? '#4facfe' : 'rgba(255,255,255,0.06)';
+                  return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;"><div style="width:100%;height:${height}px;background:${color};border-radius:3px 3px 0 0;"></div><span style="font-size:0.5rem;color:rgba(200,215,255,0.3);writing-mode:vertical-rl;transform:rotate(180deg);">${h.time}</span></div>`;
+                }).join('')}
+              </div>
+              <div style="display:flex;gap:12px;margin-top:6px;flex-wrap:wrap;">
+                <span style="font-size:0.65rem;color:rgba(200,215,255,0.4);"><span style="display:inline-block;width:8px;height:8px;background:#ef4444;border-radius:2px;margin-right:3px;vertical-align:middle;"></span>Flash flood (&gt;35mm)</span>
+                <span style="font-size:0.65rem;color:rgba(200,215,255,0.4);"><span style="display:inline-block;width:8px;height:8px;background:#4facfe;border-radius:2px;margin-right:3px;vertical-align:middle;"></span>Rain</span>
+                <span style="font-size:0.65rem;color:rgba(200,215,255,0.4);"><span style="display:inline-block;width:8px;height:8px;background:rgba(255,255,255,0.06);border-radius:2px;margin-right:3px;vertical-align:middle;"></span>No rain</span>
+              </div>
+            </div>`;
+        }
+
+        box.innerHTML = `
+          <div style="background:${bgColor};border:1px solid ${borderColor};border-radius:16px;padding:20px;">
+
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;">
+              <div>
+                <p style="font-weight:700;font-size:1rem;color:${headerColor};margin-bottom:4px;">${headerText}</p>
+                <p style="font-size:0.75rem;color:rgba(200,215,255,0.4);">📍 ${data.city} · ${data.lat.toFixed(2)}°N, ${data.lon.toFixed(2)}°E</p>
+                <p style="font-size:0.72rem;color:rgba(200,215,255,0.35);margin-top:2px;">🌐 ${data.source}</p>
+              </div>
+              <div style="text-align:right;">
+                <p style="font-size:2rem;font-weight:800;color:${pc};">₹${data.payout}</p>
+                <p style="font-size:0.72rem;color:rgba(200,215,255,0.4);">${data.hours_label} lost</p>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;">
+              <div style="background:rgba(255,255,255,0.04);border-radius:10px;padding:10px;text-align:center;">
+                <p style="font-size:0.65rem;color:rgba(200,215,255,0.4);margin-bottom:4px;">NOW (1hr)</p>
+                <p style="font-size:1.1rem;font-weight:800;color:#4facfe;">${data.current_rainfall}mm</p>
+              </div>
+              <div style="background:rgba(255,255,255,0.04);border-radius:10px;padding:10px;text-align:center;">
+                <p style="font-size:0.65rem;color:rgba(200,215,255,0.4);margin-bottom:4px;">TOTAL 24hr</p>
+                <p style="font-size:1.1rem;font-weight:800;color:#4facfe;">${data.total_rain_24hr}mm</p>
+              </div>
+              <div style="background:rgba(255,255,255,0.04);border-radius:10px;padding:10px;text-align:center;">
+                <p style="font-size:0.65rem;color:rgba(200,215,255,0.4);margin-bottom:4px;">PEAK/HR</p>
+                <p style="font-size:1.1rem;font-weight:800;color:#a855f7;">${data.max_intensity}mm</p>
+              </div>
+              <div style="background:rgba(255,255,255,0.04);border-radius:10px;padding:10px;text-align:center;">
+                <p style="font-size:0.65rem;color:rgba(200,215,255,0.4);margin-bottom:4px;">RAIN HRS</p>
+                <p style="font-size:1.1rem;font-weight:800;color:#fb923c;">${data.rain_hours} hrs</p>
+              </div>
+            </div>
+
+            ${hourlyHTML}
+
+            <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:12px;margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <p style="font-size:0.7rem;color:rgba(200,215,255,0.4);margin-bottom:3px;">CONDITION</p>
+                  <p style="font-size:0.9rem;color:rgba(200,215,255,0.8);font-weight:600;">🌧 ${data.current_condition} — ${data.description}</p>
+                </div>
+                <div style="text-align:right;">
+                  <p style="font-size:0.7rem;color:rgba(200,215,255,0.4);margin-bottom:3px;">TEMP / HUMIDITY</p>
+                  <p style="font-size:0.9rem;color:rgba(200,215,255,0.8);font-weight:600;">${data.temperature}°C · ${data.humidity}%</p>
+                </div>
+              </div>
+            </div>
+
+            <div style="background:rgba(79,172,254,0.06);border:1px solid rgba(79,172,254,0.15);border-radius:10px;padding:12px;">
+              <p style="font-size:0.7rem;color:rgba(79,172,254,0.7);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">🤖 AI Analysis</p>
+              <p style="font-size:0.85rem;color:rgba(200,215,255,0.75);line-height:1.6;">${data.disruption_reason}</p>
+              <p style="font-size:0.78rem;color:rgba(200,215,255,0.5);margin-top:8px;">Estimated loss: <strong style="color:${pc};">${data.disruption_hours} hrs</strong> → <strong style="color:${pc};">${data.hours_desc}</strong></p>
+            </div>
+
+          </div>`;
+      })
+      .catch(err => {
+        console.error(err);
+        box.innerHTML = `
+          <div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.3);border-radius:16px;padding:20px;text-align:center;">
+            <span style="font-size:2rem;display:block;margin-bottom:12px;">⚠️</span>
+            <p style="color:#f87171;">Network error. Check your API key and internet connection.</p>
+          </div>`;
+      });
+  }
+
+  selectClaim('weather');
+</script>
+{% endblock %}

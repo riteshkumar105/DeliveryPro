@@ -1,0 +1,39 @@
+{% extends "base.html" %} {% block title %}AQI Prediction — EnviroPredict{%
+endblock %} {% block content %}
+<section class="predict-page">
+  <div class="predict-header" data-parallax="1">
+    <h1>🌿 <span class="gradient-text">Air Quality</span> Prediction</h1>
+    <p>AI-powered Air Quality Index prediction for any district</p>
+  </div>
+
+  <form action="/aqi_predict" method="POST" class="form-card glass-card">
+    <div class="form-group">
+      <label for="aqi-date">📅 Select Date</label>
+      <input
+        type="date"
+        id="aqi-date"
+        name="date"
+        class="form-control"
+        required
+      />
+    </div>
+    <div class="form-group">
+      <label for="aqi-district">📍 Select District</label>
+      <select id="aqi-district" name="district" class="form-control" required>
+        {% for d in districts %}
+        <option value="{{ d }}">{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-submit">
+      <button type="submit" class="btn btn-glow" id="aqi-submit-btn">
+        🧠 Predict AQI
+      </button>
+    </div>
+  </form>
+
+  <div style="margin-top: var(--space-xl)">
+    <a href="/main" class="back-link">← Back to Home</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}AQI Result — EnviroPredict{% endblock %}
+
+{% block content %}
+<section class="result-page">
+  <div class="result-header">
+    <span class="result-icon">🌿</span>
+    <h1>Air Quality in <span class="gradient-text">{{ district }}</span></h1>
+    <p style="color: var(--text-secondary);">{{ date }} • Predicted AQI</p>
+  </div>
+
+  <div class="aqi-gauge-container">
+    <div class="aqi-gauge {{ aqi_class }}">
+      <span class="aqi-value">{{ aqi_value }}</span>
+    </div>
+    <div class="aqi-category {{ aqi_class }}">{{ aqi_category }}</div>
+  </div>
+
+  <!-- AQI Scale Reference -->
+  <div class="result-cards" style="max-width: 700px;">
+    <div class="result-card glass-card" style="padding: var(--space-md);">
+      <span class="card-icon" style="font-size: 1.5rem;">🟢</span>
+      <div class="card-label">0–50</div>
+      <div class="card-unit">Good</div>
+    </div>
+    <div class="result-card glass-card" style="padding: var(--space-md);">
+      <span class="card-icon" style="font-size: 1.5rem;">🟡</span>
+      <div class="card-label">51–100</div>
+      <div class="card-unit">Moderate</div>
+    </div>
+    <div class="result-card glass-card" style="padding: var(--space-md);">
+      <span class="card-icon" style="font-size: 1.5rem;">🟠</span>
+      <div class="card-label">101–150</div>
+      <div class="card-unit">Unhealthy (Sensitive)</div>
+    </div>
+    <div class="result-card glass-card" style="padding: var(--space-md);">
+      <span class="card-icon" style="font-size: 1.5rem;">🔴</span>
+      <div class="card-label">151–200</div>
+      <div class="card-unit">Unhealthy</div>
+    </div>
+    <div class="result-card glass-card" style="padding: var(--space-md);">
+      <span class="card-icon" style="font-size: 1.5rem;">🟣</span>
+      <div class="card-label">201–300</div>
+      <div class="card-unit">Very Unhealthy</div>
+    </div>
+    <div class="result-card glass-card" style="padding: var(--space-md);">
+      <span class="card-icon" style="font-size: 1.5rem;">🟤</span>
+      <div class="card-label">301+</div>
+      <div class="card-unit">Hazardous</div>
+    </div>
+  </div>
+
+  <div style="text-align: center; margin-top: var(--space-xl);">
+    <a href="/aqi" class="btn btn-outline">← Predict Again</a>
+  </div>
+</section>
+{% endblock %}

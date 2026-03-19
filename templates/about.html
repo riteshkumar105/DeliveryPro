@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}About — EnviroPredict{% endblock %}
+
+{% block content %}
+<section class="about-page container page-content">
+  <!-- Hero -->
+  <div class="about-hero">
+    <h1>How <span class="gradient-text">EnviroPredict</span> Works</h1>
+    <p>An AI-powered platform combining massive datasets with machine learning to deliver accurate environmental predictions across India.</p>
+  </div>
+
+  <!-- How It Works -->
+  <div class="about-section reveal">
+    <h2 class="about-section-title"><span>⚡</span> How It Works</h2>
+    <div class="steps-container">
+      <div class="step-item glass-card">
+        <span class="step-number">1</span>
+        <h3>Data Collection</h3>
+        <p>We work with massive datasets containing over 1 million records of weather observations and air quality measurements from districts across India.</p>
+      </div>
+      <div class="step-item glass-card">
+        <span class="step-number">2</span>
+        <h3>Select Your Query</h3>
+        <p>Choose a district and date — whether you want to look up weather conditions or predict the Air Quality Index.</p>
+      </div>
+      <div class="step-item glass-card">
+        <span class="step-number">3</span>
+        <h3>AI Processing</h3>
+        <p>For AQI prediction, our trained machine learning model processes the input features through a gradient-boosted regression pipeline to generate accurate predictions.</p>
+      </div>
+      <div class="step-item glass-card">
+        <span class="step-number">4</span>
+        <h3>Instant Results</h3>
+        <p>Get beautiful, color-coded results with temperature, humidity, rainfall data, or detailed AQI readings — all in real time.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Technologies -->
+  <div class="about-section reveal">
+    <h2 class="about-section-title"><span>🔬</span> Technologies Used</h2>
+    <div class="tech-grid">
+      <div class="tech-card glass-card">
+        <span class="tech-icon">🐍</span>
+        <h3>Python & Flask</h3>
+        <p>Backend powered by Python with the Flask micro-framework for fast, lightweight web serving.</p>
+      </div>
+      <div class="tech-card glass-card">
+        <span class="tech-icon">🧠</span>
+        <h3>Scikit-Learn</h3>
+        <p>AQI prediction model trained using scikit-learn's ensemble methods on over 1M rows of air quality data.</p>
+      </div>
+      <div class="tech-card glass-card">
+        <span class="tech-icon">📊</span>
+        <h3>Pandas & NumPy</h3>
+        <p>Data processing pipeline using Pandas for feature engineering and fast lookups across massive datasets.</p>
+      </div>
+      <div class="tech-card glass-card">
+        <span class="tech-icon">🎨</span>
+        <h3>Modern Web Design</h3>
+        <p>Glassmorphism UI with CSS animations, canvas-based particle effects, and responsive 3D elements.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Overview -->
+  <div class="about-section reveal">
+    <h2 class="about-section-title"><span>📂</span> Our Data</h2>
+    <div class="tech-grid">
+      <div class="tech-card glass-card">
+        <span class="tech-icon">🌤</span>
+        <h3>Weather Dataset</h3>
+        <p>1M+ rows covering temperature, humidity, rainfall, and weather conditions across hundreds of Indian districts.</p>
+      </div>
+      <div class="tech-card glass-card">
+        <span class="tech-icon">🌿</span>
+        <h3>AQI Dataset</h3>
+        <p>1M+ air quality index records by district and date, used for training our prediction model.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

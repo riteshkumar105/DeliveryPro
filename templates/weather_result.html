@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Weather Result — EnviroPredict{% endblock %}
+
+{% block head %}
+{% if show_rain %}
+<style>
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(10, 14, 26, 0.2);
+    pointer-events: none;
+    z-index: 0;
+  }
+</style>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="result-page">
+  {% if error %}
+  <!-- Error State -->
+  <div class="result-error glass-card">
+    <span class="error-icon">🔍</span>
+    <h2>No Data Found</h2>
+    <p>{{ error }}</p>
+    <a href="/weather" class="btn btn-primary">← Try Again</a>
+  </div>
+
+  {% else %}
+  <!-- Success State -->
+  <div class="result-header">
+    <span class="result-icon">
+      {% if condition == 'Rain' or condition == 'Heavy Rain' %}🌧
+      {% elif condition == 'Thunderstorm' %}⛈
+      {% elif condition == 'Sunny' or condition == 'Clear' %}☀️
+      {% elif condition == 'Cloudy' or condition == 'Overcast' %}☁️
+      {% elif condition == 'Partly Cloudy' %}⛅
+      {% elif condition == 'Snow' %}❄️
+      {% elif condition == 'Fog' or condition == 'Mist' %}🌫
+      {% elif condition == 'Windy' %}💨
+      {% else %}🌤
+      {% endif %}
+    </span>
+    <h1>Weather in <span class="gradient-text">{{ district }}</span></h1>
+    <p style="color: var(--text-secondary);">{{ date }} • {{ condition }}</p>
+  </div>
+
+  <div class="result-cards">
+    <div class="result-card glass-card">
+      <span class="card-icon">🌡</span>
+      <div class="card-label">Temperature</div>
+      <div class="card-value">{{ temperature }}</div>
+      <div class="card-unit">°C</div>
+    </div>
+
+    <div class="result-card glass-card">
+      <span class="card-icon">💧</span>
+      <div class="card-label">Humidity</div>
+      <div class="card-value">{{ humidity }}</div>
+      <div class="card-unit">%</div>
+    </div>
+
+    <div class="result-card glass-card">
+      <span class="card-icon">🌧</span>
+      <div class="card-label">Rainfall</div>
+      <div class="card-value">{{ rainfall }}</div>
+      <div class="card-unit">mm</div>
+    </div>
+
+    <div class="result-card glass-card">
+      <span class="card-icon">
+        {% if condition == 'Rain' or condition == 'Heavy Rain' %}🌧
+        {% elif condition == 'Thunderstorm' %}⛈
+        {% elif condition == 'Sunny' or condition == 'Clear' %}☀️
+        {% else %}⛅
+        {% endif %}
+      </span>
+      <div class="card-label">Condition</div>
+      <div class="card-value" style="font-size: 1.3rem;">{{ condition }}</div>
+      <div class="card-unit">&nbsp;</div>
+    </div>
+  </div>
+
+  <div style="text-align: center;">
+    <a href="/weather" class="btn btn-outline">← Predict Again</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_canvas %}
+{% if show_rain %}
+<canvas id="rain-canvas"></canvas>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}Payment — DeliveryPro | EnviroPredict{% endblock %}
+
+{% block content %}
+<section class="predict-page" style="justify-content:flex-start;padding-top:var(--space-3xl);">
+
+  <div class="predict-header">
+    <div style="display:inline-block;padding:6px 18px;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);border-radius:50px;font-size:0.8rem;color:var(--accent-green);font-weight:600;margin-bottom:var(--space-md);">💳 Payment Gateway</div>
+    <h1>Pay Your <span class="gradient-text">Premium</span></h1>
+    <p>Secure weekly premium payment for your insurance policy</p>
+  </div>
+
+  <!-- Order Summary -->
+  <div style="width:100%;max-width:520px;margin-bottom:var(--space-xl);">
+    <div class="glass-card" style="padding:var(--space-xl);">
+      <h3 style="font-size:1rem;margin-bottom:var(--space-lg);color:var(--text-secondary);">📋 Order Summary</h3>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
+          <span style="color:var(--text-secondary);">Worker Name</span>
+          <span style="font-weight:600;">{{ policy.worker_name }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
+          <span style="color:var(--text-secondary);">District</span>
+          <span style="font-weight:600;">{{ policy.district }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
+          <span style="color:var(--text-secondary);">Platform</span>
+          <span style="font-weight:600;">{{ policy.platform | title }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
+          <span style="color:var(--text-secondary);">Plan</span>
+          <span style="font-weight:600;">{{ policy.label }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
+          <span style="color:var(--text-secondary);">Max Coverage</span>
+          <span style="font-weight:600;color:var(--accent-cyan);">₹{{ policy.max_payout }}/week</span>
+        </div>
+        <div style="border-top:1px solid var(--border-glass);padding-top:12px;display:flex;justify-content:space-between;font-size:1.1rem;">
+          <span style="font-weight:700;">Total Due</span>
+          <span style="font-weight:800;color:var(--accent-green);">₹{{ policy.premium }}/week</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Payment Form -->
+  <div class="form-card glass-card" style="max-width:520px;width:100%;">
+    <h3 style="font-size:1.1rem;margin-bottom:var(--space-xl);text-align:center;">Choose Payment Method</h3>
+
+    <!-- Payment Method Tabs -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:var(--space-xl);">
+      <div id="tab-upi" onclick="selectMethod('upi')"
+        style="padding:10px 6px;text-align:center;cursor:pointer;border:2px solid var(--accent-blue);border-radius:var(--radius-md);transition:all 0.3s;background:rgba(79,172,254,0.1);">
+        <span style="font-size:1.3rem;display:block;margin-bottom:4px;">📱</span>
+        <span style="font-size:0.72rem;font-weight:600;color:var(--accent-blue);">UPI</span>
+      </div>
+      <div id="tab-card" onclick="selectMethod('card')"
+        style="padding:10px 6px;text-align:center;cursor:pointer;border:1px solid var(--border-glass);border-radius:var(--radius-md);transition:all 0.3s;">
+        <span style="font-size:1.3rem;display:block;margin-bottom:4px;">💳</span>
+        <span style="font-size:0.72rem;font-weight:600;color:var(--text-muted);">Card</span>
+      </div>
+      <div id="tab-netbanking" onclick="selectMethod('netbanking')"
+        style="padding:10px 6px;text-align:center;cursor:pointer;border:1px solid var(--border-glass);border-radius:var(--radius-md);transition:all 0.3s;">
+        <span style="font-size:1.3rem;display:block;margin-bottom:4px;">🏦</span>
+        <span style="font-size:0.72rem;font-weight:600;color:var(--text-muted);">Net Banking</span>
+      </div>
+      <div id="tab-wallet" onclick="selectMethod('wallet')"
+        style="padding:10px 6px;text-align:center;cursor:pointer;border:1px solid var(--border-glass);border-radius:var(--radius-md);transition:all 0.3s;">
+        <span style="font-size:1.3rem;display:block;margin-bottom:4px;">👛</span>
+        <span style="font-size:0.72rem;font-weight:600;color:var(--text-muted);">Wallet</span>
+      </div>
+    </div>
+
+    <form action="/payment_success/{{ policy_id }}" method="POST" id="payment-form">
+      <input type="hidden" name="payment_method" id="payment-method-input" value="upi" />
+
+      <!-- UPI Panel -->
+      <div id="panel-upi" style="display:block;">
+        <div class="form-group" style="margin-bottom:var(--space-md);">
+          <label for="upi-id">📱 UPI ID</label>
+          <input type="text" id="upi-id" class="form-control" placeholder="yourname@upi" />
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:var(--space-lg);">
+          <div onclick="fillUPI('gpay')" style="padding:10px;background:rgba(255,255,255,0.04);border:1px solid var(--border-glass);border-radius:var(--radius-md);text-align:center;cursor:pointer;transition:all 0.3s;font-size:0.78rem;font-weight:600;color:var(--text-secondary);">
+            <span style="font-size:1.4rem;display:block;margin-bottom:4px;">🟢</span>Google Pay
+          </div>
+          <div onclick="fillUPI('phonepe')" style="padding:10px;background:rgba(255,255,255,0.04);border:1px solid var(--border-glass);border-radius:var(--radius-md);text-align:center;cursor:pointer;transition:all 0.3s;font-size:0.78rem;font-weight:600;color:var(--text-secondary);">
+            <span style="font-size:1.4rem;display:block;margin-bottom:4px;">🟣</span>PhonePe
+          </div>
+          <div onclick="fillUPI('paytm')" style="padding:10px;background:rgba(255,255,255,0.04);border:1px solid var(--border-glass);border-radius:var(--radius-md);text-align:center;cursor:pointer;transition:all 0.3s;font-size:0.78rem;font-weight:600;color:var(--text-secondary);">
+            <span style="font-size:1.4rem;display:block;margin-bottom:4px;">🔵</span>Paytm
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Panel -->
+      <div id="panel-card" style="display:none;">
+        <div class="form-group" style="margin-bottom:var(--space-md);">
+          <label for="card-number">Card Number</label>
+          <input type="text" id="card-number" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" oninput="formatCard(this)" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md);">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="card-expiry">Expiry</label>
+            <input type="text" id="card-expiry" class="form-control" placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this)" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="card-cvv">CVV</label>
+            <input type="password" id="card-cvv" class="form-control" placeholder="•••" maxlength="3" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:var(--space-md);margin-bottom:0;">
+          <label for="card-name">Name on Card</label>
+          <input type="text" id="card-name" class="form-control" placeholder="As printed on card" />
+        </div>
+      </div>
+
+      <!-- Net Banking Panel -->
+      <div id="panel-netbanking" style="display:none;">
+        <div class="form-group" style="margin-bottom:var(--space-md);">
+          <label>Select Your Bank</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div onclick="selectBank(this,'SBI')" style="padding:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border-glass);border-radius:var(--radius-md);text-align:center;cursor:pointer;transition:all 0.3s;font-size:0.82rem;font-weight:600;color:var(--text-secondary);">🏦 SBI</div>
+            <div onclick="selectBank(this,'HDFC')" style="padding:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border-glass);border-radius:var(--radius-md);text-align:center;cursor:pointer;transition:all 0.3s;font-size:0.82rem;font-weight:600;color:var(--text-secondary);">🏦 HDFC</div>
+            <div onclick="selectBank(this,'ICICI')" style="padding:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border-glass);border-radius:var(--radius-md);text-align:center;cursor:pointer;transition:all 0.3s;font-size:0.82rem;font-weight:600;color:var(--text-secondary);">🏦 ICICI</div>
+            <div onclick="selectBank(this,'Axis')" style="padding:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border-glass);border-radius:var(--radius-md);text-align:center;cursor:pointer;transition:all 0.3s;font-size:0.82rem;font-weight:600;color:var(--text-secondary);">🏦 Axis</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wallet Panel -->
+      <div id="panel-wallet" style="display:none;">
+        <div class="form-group" style="margin-bottom:var(--space-md);">
+          <label>Select Wallet</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div onclick="selectWallet(this,'Paytm Wallet')" style="padding:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border-glass);border-radius:var(--radius-md);text-align:center;cursor:pointer;transition:all 0.3s;font-size:0.82rem;font-weight:600;color:var(--text-secondary);">💙 Paytm</div>
+            <div onclick="selectWallet(this,'Amazon Pay')" style="padding:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border-glass);border-radius:var(--radius-md);text-align:center;cursor:pointer;transition:all 0.3s;font-size:0.82rem;font-weight:600;color:var(--text-secondary);">🟠 Amazon Pay</div>
+            <div onclick="selectWallet(this,'Mobikwik')" style="padding:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border-glass);border-radius:var(--radius-md);text-align:center;cursor:pointer;transition:all 0.3s;font-size:0.82rem;font-weight:600;color:var(--text-secondary);">🔵 Mobikwik</div>
+            <div onclick="selectWallet(this,'Freecharge')" style="padding:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border-glass);border-radius:var(--radius-md);text-align:center;cursor:pointer;transition:all 0.3s;font-size:0.82rem;font-weight:600;color:var(--text-secondary);">🟢 Freecharge</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Badge -->
+      <div style="display:flex;align-items:center;gap:10px;background:rgba(52,211,153,0.05);border:1px solid rgba(52,211,153,0.15);border-radius:var(--radius-md);padding:10px 14px;margin:var(--space-lg) 0;">
+        <span style="font-size:1.2rem;">🔒</span>
+        <p style="font-size:0.78rem;color:var(--text-muted);line-height:1.5;">256-bit SSL encrypted · RBI compliant · PCI DSS certified</p>
+      </div>
+
+      <!-- Pay Button -->
+      <div class="form-submit" style="margin-top:0;">
+        <button type="button" onclick="processPayment()" class="btn btn-glow" id="pay-btn" style="width:100%;justify-content:center;padding:18px;font-size:1.05rem;">
+          💳 Pay ₹{{ policy.premium }} Securely
+        </button>
+      </div>
+
+    </form>
+
+    <!-- Processing Overlay -->
+    <div id="processing-overlay" style="display:none;position:fixed;inset:0;background:rgba(10,14,26,0.95);backdrop-filter:blur(10px);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-xl);">
+      <div style="text-align:center;">
+        <span id="processing-icon" style="font-size:4rem;display:block;margin-bottom:var(--space-lg);animation:floatSlow 1s ease-in-out infinite;">⏳</span>
+        <h2 id="processing-title" style="font-size:1.4rem;margin-bottom:var(--space-sm);">Processing Payment...</h2>
+        <p id="processing-msg" style="color:var(--text-secondary);font-size:0.9rem;">Please wait, do not close this page</p>
+        <div style="margin-top:var(--space-xl);width:200px;height:4px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;margin-left:auto;margin-right:auto;">
+          <div id="processing-bar" style="height:100%;width:0%;background:var(--gradient-accent);border-radius:4px;transition:width 0.3s ease;"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="margin-top:var(--space-xl);">
+    <a href="/insurance" class="back-link">← Back to Insurance</a>
+  </div>
+
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let selectedMethod  = 'upi';
+  let selectedBank    = '';
+  let selectedWallet  = '';
+
+  function selectMethod(method) {
+    selectedMethod = method;
+
+    // Reset all tabs
+    ['upi','card','netbanking','wallet'].forEach(function(m) {
+      const tab = document.getElementById('tab-'+m);
+      tab.style.borderWidth = '1px';
+      tab.style.borderColor = 'var(--border-glass)';
+      tab.style.background  = 'rgba(255,255,255,0.03)';
+      tab.querySelector('span:last-child').style.color = 'var(--text-muted)';
+      document.getElementById('panel-'+m).style.display = 'none';
+    });
+
+    // Highlight selected tab
+    const activeTab = document.getElementById('tab-'+method);
+    activeTab.style.borderWidth = '2px';
+    activeTab.style.borderColor = 'var(--accent-blue)';
+    activeTab.style.background  = 'rgba(79,172,254,0.1)';
+    activeTab.querySelector('span:last-child').style.color = 'var(--accent-blue)';
+
+    // Show panel
+    document.getElementById('panel-'+method).style.display = 'block';
+    document.getElementById('payment-method-input').value  = method;
+  }
+
+  function fillUPI(app) {
+    const placeholders = {
+      gpay:    'yourname@okaxis',
+      phonepe: 'yourname@ybl',
+      paytm:   'yourname@paytm'
+    };
+    document.getElementById('upi-id').placeholder = placeholders[app] || 'yourname@upi';
+    document.getElementById('upi-id').focus();
+  }
+
+  function formatCard(input) {
+    let v = input.value.replace(/\D/g,'').substring(0,16);
+    input.value = v.replace(/(.{4})/g,'$1 ').trim();
+  }
+
+  function formatExpiry(input) {
+    let v = input.value.replace(/\D/g,'').substring(0,4);
+    if (v.length >= 2) v = v.substring(0,2) + '/' + v.substring(2);
+    input.value = v;
+  }
+
+  function selectBank(el, bank) {
+    selectedBank = bank;
+    document.querySelectorAll('#panel-netbanking div[onclick]').forEach(function(d) {
+      d.style.borderColor = 'var(--border-glass)';
+      d.style.background  = 'rgba(255,255,255,0.04)';
+      d.style.color       = 'var(--text-secondary)';
+    });
+    el.style.borderColor = 'var(--accent-blue)';
+    el.style.background  = 'rgba(79,172,254,0.1)';
+    el.style.color       = 'var(--accent-blue)';
+  }
+
+  function selectWallet(el, wallet) {
+    selectedWallet = wallet;
+    document.querySelectorAll('#panel-wallet div[onclick]').forEach(function(d) {
+      d.style.borderColor = 'var(--border-glass)';
+      d.style.background  = 'rgba(255,255,255,0.04)';
+      d.style.color       = 'var(--text-secondary)';
+    });
+    el.style.borderColor = 'var(--accent-blue)';
+    el.style.background  = 'rgba(79,172,254,0.1)';
+    el.style.color       = 'var(--accent-blue)';
+  }
+
+  function processPayment() {
+    const overlay = document.getElementById('processing-overlay');
+    const bar     = document.getElementById('processing-bar');
+    const icon    = document.getElementById('processing-icon');
+    const title   = document.getElementById('processing-title');
+    const msg     = document.getElementById('processing-msg');
+
+    overlay.style.display = 'flex';
+
+    // Simulate payment processing steps
+    const steps = [
+      { pct: 20, icon: '🔐', title: 'Verifying details...',      msg: 'Checking payment information'         },
+      { pct: 45, icon: '🏦', title: 'Connecting to bank...',      msg: 'Establishing secure connection'       },
+      { pct: 70, icon: '💸', title: 'Processing payment...',      msg: 'Authorizing ₹{{ policy.premium }}'    },
+      { pct: 90, icon: '✅', title: 'Payment successful!',        msg: 'Activating your insurance policy...'  },
+      { pct: 100,icon: '🛡', title: 'Policy activated!',          msg: 'Redirecting to your dashboard...'     },
+    ];
+
+    let i = 0;
+    function nextStep() {
+      if (i < steps.length) {
+        const s = steps[i];
+        bar.style.width   = s.pct + '%';
+        icon.textContent  = s.icon;
+        title.textContent = s.title;
+        msg.textContent   = s.msg;
+        i++;
+        setTimeout(nextStep, 800);
+      } else {
+        // Submit form to Flask
+        document.getElementById('payment-form').submit();
+      }
+    }
+    nextStep();
+  }
+
+  // Init
+  selectMethod('upi');
+</script>
+{% endblock %}

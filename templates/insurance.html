@@ -1,0 +1,550 @@
+{% extends "base.html" %} {% block title %}Insurance — DeliveryPro |
+EnviroPredict{% endblock %} {% block content %}
+<section
+  class="predict-page"
+  style="justify-content: flex-start; padding-top: var(--space-3xl)"
+>
+  <div class="predict-header" data-parallax="1">
+    <div
+      style="
+        display: inline-block;
+        padding: 6px 18px;
+        background: rgba(52, 211, 153, 0.1);
+        border: 1px solid rgba(52, 211, 153, 0.3);
+        border-radius: 50px;
+        font-size: 0.8rem;
+        color: var(--accent-green);
+        font-weight: 600;
+        margin-bottom: var(--space-md);
+        letter-spacing: 0.05em;
+      "
+    >
+      🛡 Parametric Insurance
+    </div>
+    <h1>Protect Your <span class="gradient-text">Income</span></h1>
+    <p>
+      Automatic payouts when rain or pollution stops your work — no claims, no
+      waiting
+    </p>
+  </div>
+
+  <!-- How It Works -->
+  <div style="width: 100%; max-width: 720px; margin-bottom: var(--space-2xl)">
+    <div
+      style="
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--space-md);
+      "
+    >
+      <div
+        class="glass-card reveal"
+        style="padding: var(--space-lg); text-align: center"
+      >
+        <span
+          style="
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 8px;
+            animation: floatSlow 4s ease-in-out infinite;
+          "
+          >🌧</span
+        >
+        <p style="font-weight: 700; font-size: 0.9rem; margin-bottom: 4px">
+          Heavy Rain
+        </p>
+        <p style="font-size: 0.78rem; color: var(--text-muted)">
+          Rainfall &gt; 40mm
+        </p>
+        <p
+          style="
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--accent-green);
+            margin-top: 8px;
+          "
+        >
+          ₹500 payout
+        </p>
+      </div>
+      <div
+        class="glass-card reveal"
+        style="padding: var(--space-lg); text-align: center"
+      >
+        <span
+          style="
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 8px;
+            animation: floatSlow 4s ease-in-out infinite;
+            animation-delay: -1.5s;
+          "
+          >🌫</span
+        >
+        <p style="font-weight: 700; font-size: 0.9rem; margin-bottom: 4px">
+          Bad Air Quality
+        </p>
+        <p style="font-size: 0.78rem; color: var(--text-muted)">AQI &gt; 200</p>
+        <p
+          style="
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--accent-green);
+            margin-top: 8px;
+          "
+        >
+          ₹300 payout
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plans -->
+  <div style="width: 100%; max-width: 720px; margin-bottom: var(--space-2xl)">
+    <h2
+      style="
+        text-align: center;
+        font-size: 1.4rem;
+        margin-bottom: var(--space-xl);
+      "
+    >
+      Choose Your <span class="gradient-text">Weekly Plan</span>
+    </h2>
+    <div
+      style="
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-md);
+      "
+    >
+      <div
+        class="glass-card"
+        id="plan-basic"
+        onclick="selectPlan('basic')"
+        style="
+          padding: var(--space-xl);
+          text-align: center;
+          cursor: pointer;
+          border: 2px solid var(--accent-blue);
+          transition: all 0.3s;
+        "
+      >
+        <p
+          style="
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+          "
+        >
+          Basic
+        </p>
+        <p
+          style="
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-primary);
+          "
+        >
+          ₹20
+        </p>
+        <p
+          style="
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: var(--space-md);
+          "
+        >
+          per week
+        </p>
+        <div
+          style="
+            background: rgba(79, 172, 254, 0.08);
+            border-radius: var(--radius-md);
+            padding: 10px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+          "
+        >
+          Up to
+          <strong style="color: var(--accent-blue)">₹500</strong> payout/week
+        </div>
+      </div>
+
+      <div
+        class="glass-card"
+        id="plan-pro"
+        onclick="selectPlan('pro')"
+        style="
+          padding: var(--space-xl);
+          text-align: center;
+          cursor: pointer;
+          border: 1px solid var(--border-glass);
+          transition: all 0.3s;
+          position: relative;
+        "
+      >
+        <div
+          style="
+            position: absolute;
+            top: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #4facfe, #a855f7);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 14px;
+            border-radius: 50px;
+            white-space: nowrap;
+          "
+        >
+          MOST POPULAR
+        </div>
+        <p
+          style="
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+          "
+        >
+          Pro
+        </p>
+        <p
+          style="
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-primary);
+          "
+        >
+          ₹50
+        </p>
+        <p
+          style="
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: var(--space-md);
+          "
+        >
+          per week
+        </p>
+        <div
+          style="
+            background: rgba(79, 172, 254, 0.08);
+            border-radius: var(--radius-md);
+            padding: 10px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+          "
+        >
+          Up to
+          <strong style="color: var(--accent-blue)">₹1,500</strong> payout/week
+        </div>
+      </div>
+
+      <div
+        class="glass-card"
+        id="plan-elite"
+        onclick="selectPlan('elite')"
+        style="
+          padding: var(--space-xl);
+          text-align: center;
+          cursor: pointer;
+          border: 1px solid var(--border-glass);
+          transition: all 0.3s;
+        "
+      >
+        <p
+          style="
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+          "
+        >
+          Elite
+        </p>
+        <p
+          style="
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-primary);
+          "
+        >
+          ₹80
+        </p>
+        <p
+          style="
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: var(--space-md);
+          "
+        >
+          per week
+        </p>
+        <div
+          style="
+            background: rgba(79, 172, 254, 0.08);
+            border-radius: var(--radius-md);
+            padding: 10px;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+          "
+        >
+          Up to
+          <strong style="color: var(--accent-blue)">₹3,000</strong> payout/week
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Policy Form -->
+  <div class="form-card glass-card" style="max-width: 480px; width: 100%">
+    <!-- Loading -->
+    <div id="form-loading" style="text-align: center; padding: var(--space-xl)">
+      <span
+        style="
+          font-size: 2rem;
+          display: block;
+          margin-bottom: var(--space-md);
+          animation: floatSlow 2s ease-in-out infinite;
+        "
+        >⏳</span
+      >
+      <p style="color: var(--text-muted); font-size: 0.9rem">
+        Fetching your details...
+      </p>
+    </div>
+
+    <!-- Form -->
+    <div id="policy-form-wrap" style="display: none">
+      <div
+        id="autofill-banner"
+        style="
+          display: none;
+          background: rgba(52, 211, 153, 0.08);
+          border: 1px solid rgba(52, 211, 153, 0.25);
+          border-radius: var(--radius-md);
+          padding: 10px 14px;
+          margin-bottom: var(--space-lg);
+          font-size: 0.82rem;
+          color: #34d399;
+          align-items: center;
+          gap: 8px;
+        "
+      >
+        <span>✅</span><span>Details auto-filled from your account</span>
+      </div>
+
+      <h3
+        style="
+          font-size: 1.1rem;
+          margin-bottom: var(--space-xl);
+          text-align: center;
+        "
+      >
+        📋 Register Your Policy
+      </h3>
+
+      <form
+        action="/buy_policy"
+        method="POST"
+        style="display: flex; flex-direction: column; gap: var(--space-md)"
+      >
+        <input type="hidden" name="plan" id="selected-plan" value="basic" />
+        <input
+          type="hidden"
+          name="platform"
+          id="hidden-platform"
+          value="zomato"
+        />
+
+        <div class="form-group" style="margin-bottom: 0">
+          <label for="ins-name">👤 Full Name</label>
+          <input
+            type="text"
+            id="ins-name"
+            name="worker_name"
+            class="form-control"
+            placeholder="Your full name"
+            required
+          />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0">
+          <label for="ins-email">📧 Email</label>
+          <input
+            type="email"
+            id="ins-email"
+            name="worker_email"
+            class="form-control"
+            placeholder="your@email.com"
+            readonly
+            style="opacity: 0.7; cursor: not-allowed"
+          />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0">
+          <label for="ins-phone">📱 Phone</label>
+          <input
+            type="text"
+            id="ins-phone"
+            name="worker_phone"
+            class="form-control"
+            placeholder="+91 98765 43210"
+          />
+        </div>
+
+        <div
+          style="
+            background: rgba(52, 211, 153, 0.07);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+          "
+        >
+          <p
+            style="
+              font-size: 0.82rem;
+              color: var(--text-secondary);
+              margin-bottom: 4px;
+            "
+          >
+            Selected Plan:
+            <strong id="plan-display" style="color: var(--accent-green)"
+              >Basic — ₹20/week</strong
+            >
+          </p>
+          <p style="font-size: 0.78rem; color: var(--text-muted)">
+            ✅ No claim needed · ✅ Auto payout · ✅ Real data triggers
+          </p>
+        </div>
+
+        <div class="form-submit" style="margin-top: 0">
+          <button
+            type="submit"
+            class="btn btn-glow"
+            style="width: 100%; justify-content: center; padding: 16px"
+          >
+            🛡 Activate Policy →
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Not logged in -->
+    <div
+      id="not-logged-in"
+      style="display: none; text-align: center; padding: var(--space-xl)"
+    >
+      <span
+        style="font-size: 3rem; display: block; margin-bottom: var(--space-md)"
+        >🔐</span
+      >
+      <p style="color: var(--text-secondary); margin-bottom: var(--space-lg)">
+        Please sign in to activate a policy.
+      </p>
+      <a href="/login" class="btn btn-glow" style="justify-content: center"
+        >Sign In →</a
+      >
+    </div>
+  </div>
+
+  <div style="margin-top: var(--space-xl)">
+    <a href="/main" class="back-link">← Back to Home</a>
+  </div>
+</section>
+{% endblock %} {% block scripts %}
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyB48xP5E2YWFldQkPpGUipw3NBTo5xQ3tk",
+    authDomain: "deliverypro-7ee5e.firebaseapp.com",
+    databaseURL: "https://deliverypro-7ee5e-default-rtdb.firebaseio.com",
+    projectId: "deliverypro-7ee5e",
+    storageBucket: "deliverypro-7ee5e.firebasestorage.app",
+    messagingSenderId: "582466626775",
+    appId: "1:582466626775:web:132d211aebf7a4a6873c92",
+    measurementId: "G-R4N0ENCG5H",
+  };
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  auth.onAuthStateChanged(function (user) {
+    const loading = document.getElementById("form-loading");
+    const formWrap = document.getElementById("policy-form-wrap");
+    const notLoggedIn = document.getElementById("not-logged-in");
+    const banner = document.getElementById("autofill-banner");
+
+    if (user) {
+      db.collection("workers")
+        .doc(user.uid)
+        .get()
+        .then(function (doc) {
+          loading.style.display = "none";
+          formWrap.style.display = "block";
+          document.getElementById("ins-email").value = user.email || "";
+
+          if (doc.exists) {
+            const d = doc.data();
+            const name = user.displayName || d.full_name || d.name || "";
+            if (name) document.getElementById("ins-name").value = name;
+            if (d.phone) document.getElementById("ins-phone").value = d.phone;
+            document.getElementById("hidden-platform").value =
+              d.platform || "zomato";
+            banner.style.display = "flex";
+          } else {
+            if (user.displayName)
+              document.getElementById("ins-name").value = user.displayName;
+          }
+        })
+        .catch(function () {
+          loading.style.display = "none";
+          formWrap.style.display = "block";
+          document.getElementById("ins-email").value = user.email || "";
+          if (user.displayName)
+            document.getElementById("ins-name").value = user.displayName;
+        });
+    } else {
+      loading.style.display = "none";
+      notLoggedIn.style.display = "block";
+    }
+  });
+
+  const planLabels = {
+    basic: "Basic — ₹20/week",
+    pro: "Pro — ₹50/week",
+    elite: "Elite — ₹80/week",
+  };
+
+  function selectPlan(p) {
+    ["basic", "pro", "elite"].forEach(function (k) {
+      const card = document.getElementById("plan-" + k);
+      card.style.borderWidth = k === p ? "2px" : "1px";
+      card.style.borderColor =
+        k === p ? "var(--accent-blue)" : "var(--border-glass)";
+      card.style.boxShadow =
+        k === p ? "0 0 20px rgba(79,172,254,0.25)" : "none";
+      card.style.transform = k === p ? "translateY(-4px)" : "none";
+    });
+    document.getElementById("selected-plan").value = p;
+    document.getElementById("plan-display").textContent = planLabels[p];
+  }
+
+  selectPlan("basic");
+</script>
+{% endblock %}

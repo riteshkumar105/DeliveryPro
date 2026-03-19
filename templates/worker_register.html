@@ -1,0 +1,944 @@
+{% extends "base.html" %} {% block title %}Worker Registration — DeliveryPro |
+EnviroPredict{% endblock %} {% block content %}
+<section
+  class="predict-page"
+  style="justify-content: flex-start; padding-top: var(--space-3xl)"
+>
+  <div class="predict-header" data-parallax="1">
+    <div
+      style="
+        display: inline-block;
+        padding: 6px 18px;
+        background: rgba(79, 172, 254, 0.1);
+        border: 1px solid rgba(79, 172, 254, 0.3);
+        border-radius: 50px;
+        font-size: 0.8rem;
+        color: var(--accent-blue);
+        font-weight: 600;
+        margin-bottom: var(--space-md);
+        letter-spacing: 0.05em;
+      "
+    >
+      Step 2 of 2
+    </div>
+    <h1>🚀 Complete Your <span class="gradient-text">Registration</span></h1>
+    <p>Fill in your details to get verified and start earning</p>
+  </div>
+
+  <div
+    style="
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      width: 100%;
+      max-width: 680px;
+      margin-bottom: var(--space-2xl);
+    "
+  >
+    <div
+      style="
+        flex: 1;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 6px;
+        overflow: hidden;
+      "
+    >
+      <div
+        id="prog-fill"
+        style="
+          height: 100%;
+          width: 0%;
+          background: var(--gradient-accent);
+          border-radius: 6px;
+          transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        "
+      ></div>
+    </div>
+    <span
+      id="prog-label"
+      style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap"
+      >0% complete</span
+    >
+  </div>
+
+  <form
+    action="/worker_register"
+    method="POST"
+    enctype="multipart/form-data"
+    id="reg-form"
+    style="
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xl);
+    "
+  >
+    <!-- Profile Photo -->
+    <div class="glass-card reveal" style="padding: var(--space-xl)">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: var(--space-md);
+          margin-bottom: var(--space-lg);
+          padding-bottom: var(--space-md);
+          border-bottom: 1px solid var(--border-glass);
+        "
+      >
+        <span style="font-size: 1.5rem">📸</span>
+        <h3 style="font-size: 1.1rem">Profile Photo</h3>
+      </div>
+      <div
+        id="photo-area"
+        onclick="document.getElementById('photo-input').click()"
+        style="
+          display: flex;
+          align-items: center;
+          gap: var(--space-xl);
+          cursor: pointer;
+          padding: var(--space-lg);
+          border: 2px dashed var(--border-glass);
+          border-radius: var(--radius-lg);
+          transition: all 0.3s;
+        "
+      >
+        <div
+          id="photo-preview"
+          style="
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(79, 172, 254, 0.08);
+            border: 2px solid var(--border-glass);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            font-size: 2.5rem;
+          "
+        >
+          👤
+        </div>
+        <div>
+          <p style="font-weight: 600; font-size: 0.95rem; margin-bottom: 4px">
+            Tap to upload your photo
+          </p>
+          <span style="font-size: 0.8rem; color: var(--text-muted)"
+            >JPG, PNG • Max 5MB</span
+          >
+        </div>
+        <input
+          type="file"
+          id="photo-input"
+          name="profile_photo"
+          accept="image/*"
+          style="display: none"
+          onchange="previewPhoto(this)"
+        />
+      </div>
+    </div>
+
+    <!-- Personal Details -->
+    <div class="glass-card reveal" style="padding: var(--space-xl)">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: var(--space-md);
+          margin-bottom: var(--space-lg);
+          padding-bottom: var(--space-md);
+          border-bottom: 1px solid var(--border-glass);
+        "
+      >
+        <span style="font-size: 1.5rem">👤</span>
+        <h3 style="font-size: 1.1rem">Personal Details</h3>
+      </div>
+      <div
+        style="
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: var(--space-md);
+        "
+      >
+        <div class="form-group" style="margin-bottom: 0">
+          <label for="reg-name">Full Name *</label>
+          <input
+            type="text"
+            id="reg-name"
+            name="full_name"
+            class="form-control"
+            placeholder="As on Aadhar card"
+            required
+            oninput="updateProgress()"
+          />
+        </div>
+        <div class="form-group" style="margin-bottom: 0">
+          <label for="reg-dob">Date of Birth *</label>
+          <input
+            type="date"
+            id="reg-dob"
+            name="dob"
+            class="form-control"
+            required
+            onchange="updateProgress()"
+          />
+        </div>
+        <div class="form-group" style="margin-bottom: 0">
+          <label for="reg-gender">Gender *</label>
+          <select
+            id="reg-gender"
+            name="gender"
+            class="form-control"
+            required
+            onchange="updateProgress()"
+          >
+            <option value="" disabled selected>Select gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0">
+          <label for="reg-phone">Phone Number *</label>
+          <div style="display: flex">
+            <span
+              style="
+                background: rgba(79, 172, 254, 0.08);
+                border: 1px solid var(--border-glass);
+                border-right: none;
+                padding: 0 12px;
+                height: 48px;
+                display: flex;
+                align-items: center;
+                font-size: 0.9rem;
+                color: var(--text-secondary);
+                border-radius: 12px 0 0 12px;
+                white-space: nowrap;
+                flex-shrink: 0;
+              "
+              >+91</span
+            >
+            <input
+              type="tel"
+              id="reg-phone"
+              name="phone"
+              class="form-control"
+              placeholder="98765 43210"
+              maxlength="10"
+              style="border-radius: 0 12px 12px 0"
+              required
+              oninput="updateProgress()"
+            />
+          </div>
+        </div>
+      </div>
+      <div
+        class="form-group"
+        style="margin-top: var(--space-md); margin-bottom: 0"
+      >
+        <label for="reg-address">Full Address *</label>
+        <textarea
+          id="reg-address"
+          name="address"
+          class="form-control"
+          placeholder="House/Flat No., Street, Locality"
+          rows="3"
+          required
+          oninput="updateProgress()"
+          style="resize: vertical"
+        ></textarea>
+      </div>
+      <div
+        style="
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: var(--space-md);
+          margin-top: var(--space-md);
+        "
+      >
+        <div class="form-group" style="margin-bottom: 0">
+          <label for="reg-city">City *</label>
+          <input
+            type="text"
+            id="reg-city"
+            name="city"
+            class="form-control"
+            placeholder="e.g. Mumbai"
+            required
+            oninput="updateProgress()"
+          />
+        </div>
+        <div class="form-group" style="margin-bottom: 0">
+          <label for="reg-pin">Pincode *</label>
+          <input
+            type="text"
+            id="reg-pin"
+            name="pincode"
+            class="form-control"
+            placeholder="400001"
+            maxlength="6"
+            required
+            oninput="updateProgress()"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Vehicle -->
+    <div class="glass-card reveal" style="padding: var(--space-xl)">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: var(--space-md);
+          margin-bottom: var(--space-lg);
+          padding-bottom: var(--space-md);
+          border-bottom: 1px solid var(--border-glass);
+        "
+      >
+        <span style="font-size: 1.5rem">🏍️</span>
+        <h3 style="font-size: 1.1rem">Vehicle Type</h3>
+      </div>
+      <div
+        style="
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: var(--space-md);
+        "
+      >
+        <label style="cursor: pointer" onclick="selectVehicle(this)">
+          <input
+            type="radio"
+            name="vehicle_type"
+            value="bike"
+            style="display: none"
+            required
+            onchange="updateProgress()"
+          />
+          <div
+            class="vehicle-card"
+            style="
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              gap: 8px;
+              padding: var(--space-lg) var(--space-md);
+              background: rgba(255, 255, 255, 0.03);
+              border: 1px solid var(--border-glass);
+              border-radius: var(--radius-md);
+              transition: all 0.3s;
+              text-align: center;
+            "
+          >
+            <span style="font-size: 2rem">🏍️</span>
+            <span
+              style="
+                font-size: 0.85rem;
+                font-weight: 600;
+                color: var(--text-secondary);
+              "
+              >Bike</span
+            >
+          </div>
+        </label>
+        <label style="cursor: pointer" onclick="selectVehicle(this)">
+          <input
+            type="radio"
+            name="vehicle_type"
+            value="scooter"
+            style="display: none"
+            onchange="updateProgress()"
+          />
+          <div
+            class="vehicle-card"
+            style="
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              gap: 8px;
+              padding: var(--space-lg) var(--space-md);
+              background: rgba(255, 255, 255, 0.03);
+              border: 1px solid var(--border-glass);
+              border-radius: var(--radius-md);
+              transition: all 0.3s;
+              text-align: center;
+            "
+          >
+            <span style="font-size: 2rem">🛵</span>
+            <span
+              style="
+                font-size: 0.85rem;
+                font-weight: 600;
+                color: var(--text-secondary);
+              "
+              >Scooter</span
+            >
+          </div>
+        </label>
+        <label style="cursor: pointer" onclick="selectVehicle(this)">
+          <input
+            type="radio"
+            name="vehicle_type"
+            value="cycle"
+            style="display: none"
+            onchange="updateProgress()"
+          />
+          <div
+            class="vehicle-card"
+            style="
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              gap: 8px;
+              padding: var(--space-lg) var(--space-md);
+              background: rgba(255, 255, 255, 0.03);
+              border: 1px solid var(--border-glass);
+              border-radius: var(--radius-md);
+              transition: all 0.3s;
+              text-align: center;
+            "
+          >
+            <span style="font-size: 2rem">🚲</span>
+            <span
+              style="
+                font-size: 0.85rem;
+                font-weight: 600;
+                color: var(--text-secondary);
+              "
+              >Cycle</span
+            >
+          </div>
+        </label>
+      </div>
+      <div
+        class="form-group"
+        style="margin-top: var(--space-lg); margin-bottom: 0"
+      >
+        <label for="reg-vnum">Vehicle Registration Number *</label>
+        <input
+          type="text"
+          id="reg-vnum"
+          name="vehicle_number"
+          class="form-control"
+          placeholder="e.g. MH 12 AB 1234"
+          style="text-transform: uppercase"
+          required
+          oninput="updateProgress()"
+        />
+      </div>
+    </div>
+
+    <!-- Documents -->
+    <div class="glass-card reveal" style="padding: var(--space-xl)">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: var(--space-md);
+          margin-bottom: var(--space-lg);
+          padding-bottom: var(--space-md);
+          border-bottom: 1px solid var(--border-glass);
+          flex-wrap: wrap;
+        "
+      >
+        <span style="font-size: 1.5rem">📄</span>
+        <h3 style="font-size: 1.1rem; flex: 1">Document Upload</h3>
+        <span
+          style="
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            background: rgba(79, 172, 254, 0.08);
+            padding: 2px 10px;
+            border-radius: 50px;
+            border: 1px solid rgba(79, 172, 254, 0.15);
+          "
+          >All documents must be clear</span
+        >
+      </div>
+      <div
+        style="
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: var(--space-md);
+        "
+      >
+        <div
+          id="doc-aadhar"
+          style="
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: var(--space-md);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            transition: all 0.3s;
+          "
+        >
+          <span style="font-size: 1.8rem; flex-shrink: 0">🪪</span>
+          <div style="flex: 1; min-width: 0">
+            <p style="font-size: 0.85rem; font-weight: 600; margin-bottom: 2px">
+              Aadhar Card
+            </p>
+            <p style="font-size: 0.72rem; color: var(--text-muted)">
+              Front &amp; Back
+            </p>
+          </div>
+          <label
+            for="inp-aadhar"
+            style="
+              background: rgba(79, 172, 254, 0.1);
+              border: 1px solid rgba(79, 172, 254, 0.25);
+              color: var(--accent-blue);
+              padding: 6px 12px;
+              border-radius: var(--radius-sm);
+              font-size: 0.8rem;
+              font-weight: 600;
+              cursor: pointer;
+              white-space: nowrap;
+              transition: all 0.2s;
+            "
+          >
+            <span id="lbl-aadhar">Upload</span>
+            <input
+              type="file"
+              id="inp-aadhar"
+              name="aadhar_card"
+              accept="image/*,.pdf"
+              style="display: none"
+              onchange="markDoc('doc-aadhar','lbl-aadhar',this)"
+            />
+          </label>
+        </div>
+        <div
+          id="doc-pan"
+          style="
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: var(--space-md);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            transition: all 0.3s;
+          "
+        >
+          <span style="font-size: 1.8rem; flex-shrink: 0">💳</span>
+          <div style="flex: 1; min-width: 0">
+            <p style="font-size: 0.85rem; font-weight: 600; margin-bottom: 2px">
+              PAN Card
+            </p>
+            <p style="font-size: 0.72rem; color: var(--text-muted)">
+              Clear front scan
+            </p>
+          </div>
+          <label
+            for="inp-pan"
+            style="
+              background: rgba(79, 172, 254, 0.1);
+              border: 1px solid rgba(79, 172, 254, 0.25);
+              color: var(--accent-blue);
+              padding: 6px 12px;
+              border-radius: var(--radius-sm);
+              font-size: 0.8rem;
+              font-weight: 600;
+              cursor: pointer;
+              white-space: nowrap;
+              transition: all 0.2s;
+            "
+          >
+            <span id="lbl-pan">Upload</span>
+            <input
+              type="file"
+              id="inp-pan"
+              name="pan_card"
+              accept="image/*,.pdf"
+              style="display: none"
+              onchange="markDoc('doc-pan','lbl-pan',this)"
+            />
+          </label>
+        </div>
+        <div
+          id="doc-dl"
+          style="
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: var(--space-md);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            transition: all 0.3s;
+          "
+        >
+          <span style="font-size: 1.8rem; flex-shrink: 0">🚗</span>
+          <div style="flex: 1; min-width: 0">
+            <p style="font-size: 0.85rem; font-weight: 600; margin-bottom: 2px">
+              Driving License
+            </p>
+            <p style="font-size: 0.72rem; color: var(--text-muted)">
+              Must be valid
+            </p>
+          </div>
+          <label
+            for="inp-dl"
+            style="
+              background: rgba(79, 172, 254, 0.1);
+              border: 1px solid rgba(79, 172, 254, 0.25);
+              color: var(--accent-blue);
+              padding: 6px 12px;
+              border-radius: var(--radius-sm);
+              font-size: 0.8rem;
+              font-weight: 600;
+              cursor: pointer;
+              white-space: nowrap;
+              transition: all 0.2s;
+            "
+          >
+            <span id="lbl-dl">Upload</span>
+            <input
+              type="file"
+              id="inp-dl"
+              name="driving_license"
+              accept="image/*,.pdf"
+              style="display: none"
+              onchange="markDoc('doc-dl','lbl-dl',this)"
+            />
+          </label>
+        </div>
+        <div
+          id="doc-rc"
+          style="
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: var(--space-md);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            transition: all 0.3s;
+          "
+        >
+          <span style="font-size: 1.8rem; flex-shrink: 0">📋</span>
+          <div style="flex: 1; min-width: 0">
+            <p style="font-size: 0.85rem; font-weight: 600; margin-bottom: 2px">
+              Vehicle RC
+            </p>
+            <p style="font-size: 0.72rem; color: var(--text-muted)">
+              Registration Certificate
+            </p>
+          </div>
+          <label
+            for="inp-rc"
+            style="
+              background: rgba(79, 172, 254, 0.1);
+              border: 1px solid rgba(79, 172, 254, 0.25);
+              color: var(--accent-blue);
+              padding: 6px 12px;
+              border-radius: var(--radius-sm);
+              font-size: 0.8rem;
+              font-weight: 600;
+              cursor: pointer;
+              white-space: nowrap;
+              transition: all 0.2s;
+            "
+          >
+            <span id="lbl-rc">Upload</span>
+            <input
+              type="file"
+              id="inp-rc"
+              name="vehicle_rc"
+              accept="image/*,.pdf"
+              style="display: none"
+              onchange="markDoc('doc-rc','lbl-rc',this)"
+            />
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bank Details -->
+    <div class="glass-card reveal" style="padding: var(--space-xl)">
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          gap: var(--space-md);
+          margin-bottom: var(--space-lg);
+          padding-bottom: var(--space-md);
+          border-bottom: 1px solid var(--border-glass);
+          flex-wrap: wrap;
+        "
+      >
+        <span style="font-size: 1.5rem">🏦</span>
+        <h3 style="font-size: 1.1rem; flex: 1">Bank Details</h3>
+        <span
+          style="
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            background: rgba(79, 172, 254, 0.08);
+            padding: 2px 10px;
+            border-radius: 50px;
+            border: 1px solid rgba(79, 172, 254, 0.15);
+          "
+          >For salary transfers</span
+        >
+      </div>
+      <div
+        style="
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: var(--space-md);
+        "
+      >
+        <div class="form-group" style="margin-bottom: 0">
+          <label for="reg-acc">Account Number *</label>
+          <input
+            type="text"
+            id="reg-acc"
+            name="account_number"
+            class="form-control"
+            placeholder="Enter account number"
+            required
+            oninput="updateProgress()"
+          />
+        </div>
+        <div class="form-group" style="margin-bottom: 0">
+          <label for="reg-ifsc">IFSC Code *</label>
+          <input
+            type="text"
+            id="reg-ifsc"
+            name="ifsc"
+            class="form-control"
+            placeholder="e.g. SBIN0001234"
+            style="text-transform: uppercase"
+            required
+            oninput="updateProgress()"
+          />
+        </div>
+        <div class="form-group" style="margin-bottom: 0; grid-column: 1/-1">
+          <label for="reg-bank">Bank Name *</label>
+          <input
+            type="text"
+            id="reg-bank"
+            name="bank_name"
+            class="form-control"
+            placeholder="e.g. State Bank of India"
+            required
+            oninput="updateProgress()"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div
+      style="
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-md);
+        padding-bottom: var(--space-2xl);
+      "
+    >
+      <div
+        style="
+          display: flex;
+          align-items: flex-start;
+          gap: 12px;
+          background: rgba(79, 172, 254, 0.05);
+          border: 1px solid rgba(79, 172, 254, 0.15);
+          border-radius: var(--radius-md);
+          padding: var(--space-md);
+          max-width: 500px;
+          width: 100%;
+        "
+      >
+        <span>🔒</span>
+        <p
+          style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.6"
+        >
+          Your documents are encrypted and stored securely. Verification takes
+          24–48 hours after submission.
+        </p>
+      </div>
+      <div
+        class="form-submit"
+        style="max-width: 400px; width: 100%; margin-top: 0"
+      >
+        <button
+          type="submit"
+          class="btn btn-glow"
+          id="reg-submit"
+          style="
+            width: 100%;
+            justify-content: center;
+            padding: 18px;
+            font-size: 1.05rem;
+          "
+        >
+          Submit for Verification ✓
+        </button>
+      </div>
+      <a href="/login" class="back-link">← Back to Login</a>
+    </div>
+  </form>
+</section>
+{% endblock %} {% block scripts %}
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyB48xP5E2YWFldQkPpGUipw3NBTo5xQ3tk",
+    authDomain: "deliverypro-7ee5e.firebaseapp.com",
+    databaseURL: "https://deliverypro-7ee5e-default-rtdb.firebaseio.com",
+    projectId: "deliverypro-7ee5e",
+    storageBucket: "deliverypro-7ee5e.firebasestorage.app",
+    messagingSenderId: "582466626775",
+    appId: "1:582466626775:web:132d211aebf7a4a6873c92",
+    measurementId: "G-R4N0ENCG5H",
+  };
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  function previewPhoto(input) {
+    if (input.files && input.files[0]) {
+      const r = new FileReader();
+      r.onload = (e) => {
+        document.getElementById("photo-preview").innerHTML =
+          '<img src="' +
+          e.target.result +
+          '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />';
+        document.getElementById("photo-area").style.borderColor =
+          "rgba(52,211,153,0.5)";
+        document.getElementById("photo-area").style.borderStyle = "solid";
+        updateProgress();
+      };
+      r.readAsDataURL(input.files[0]);
+    }
+  }
+
+  function markDoc(cardId, lblId, input) {
+    if (input.files && input.files[0]) {
+      const card = document.getElementById(cardId);
+      card.style.borderColor = "rgba(52,211,153,0.5)";
+      card.style.background = "rgba(52,211,153,0.05)";
+      const lbl = document.getElementById(lblId);
+      lbl.textContent = "✓ Done";
+      lbl.parentElement.style.background = "rgba(52,211,153,0.1)";
+      lbl.parentElement.style.borderColor = "rgba(52,211,153,0.3)";
+      lbl.parentElement.style.color = "var(--accent-green)";
+      updateProgress();
+    }
+  }
+
+  function selectVehicle(label) {
+    document.querySelectorAll(".vehicle-card").forEach((c) => {
+      c.style.borderColor = "var(--border-glass)";
+      c.style.background = "rgba(255,255,255,0.03)";
+      c.style.boxShadow = "none";
+      c.querySelector("span:last-child").style.color = "var(--text-secondary)";
+    });
+    const card = label.querySelector(".vehicle-card");
+    card.style.borderColor = "var(--accent-blue)";
+    card.style.background = "rgba(79,172,254,0.12)";
+    card.style.boxShadow = "0 0 20px rgba(79,172,254,0.25)";
+    card.querySelector("span:last-child").style.color = "var(--accent-blue)";
+    setTimeout(updateProgress, 50);
+  }
+
+  function updateProgress() {
+    const required = document.querySelectorAll("[required]");
+    let filled = 0;
+    required.forEach((el) => {
+      if (el.type === "radio") {
+        if (document.querySelector('[name="' + el.name + '"]:checked'))
+          filled++;
+      } else if (el.type === "checkbox") {
+        if (el.checked) filled++;
+      } else {
+        if (el.value.trim()) filled++;
+      }
+    });
+    const uploaded = ["lbl-aadhar", "lbl-pan", "lbl-dl", "lbl-rc"].filter(
+      (id) => document.getElementById(id).textContent === "✓ Done"
+    ).length;
+    const hasPhoto = document
+      .getElementById("photo-preview")
+      .querySelector("img")
+      ? 1
+      : 0;
+    const total = required.length + 4 + 1;
+    const pct = Math.min(
+      100,
+      Math.round(((filled + uploaded + hasPhoto) / total) * 100)
+    );
+    document.getElementById("prog-fill").style.width = pct + "%";
+    document.getElementById("prog-label").textContent = pct + "% complete";
+  }
+
+  // ── Save to Firestore then submit to Flask ────────────────
+  document.getElementById("reg-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const btn = document.getElementById("reg-submit");
+    btn.innerHTML = "Saving... ⏳";
+    btn.disabled = true;
+
+    const vehicleChecked = document.querySelector(
+      '[name="vehicle_type"]:checked'
+    );
+
+    const workerData = {
+      full_name: document.getElementById("reg-name").value.trim(),
+      dob: document.getElementById("reg-dob").value,
+      gender: document.getElementById("reg-gender").value,
+      phone: "+91" + document.getElementById("reg-phone").value.trim(),
+      address: document.getElementById("reg-address").value.trim(),
+      city: document.getElementById("reg-city").value.trim(),
+      pincode: document.getElementById("reg-pin").value.trim(),
+      vehicle_type: vehicleChecked ? vehicleChecked.value : "",
+      vehicle_number: document
+        .getElementById("reg-vnum")
+        .value.trim()
+        .toUpperCase(),
+      account_number: document.getElementById("reg-acc").value.trim(),
+      ifsc: document.getElementById("reg-ifsc").value.trim().toUpperCase(),
+      bank_name: document.getElementById("reg-bank").value.trim(),
+      updated_on: new Date().toISOString(),
+      registration_complete: true,
+    };
+
+    const user = auth.currentUser;
+
+    if (user) {
+      // Merge with existing Firestore doc (keeps email, platform etc)
+      db.collection("workers")
+        .doc(user.uid)
+        .set(workerData, { merge: true })
+        .then(function () {
+          console.log("✅ Saved to Firestore");
+          // Now submit form to Flask
+          document.getElementById("reg-form").submit();
+        })
+        .catch(function (err) {
+          console.error("Firestore save error:", err);
+          // Still submit to Flask even if Firestore fails
+          document.getElementById("reg-form").submit();
+        });
+    } else {
+      // Not logged in — just submit to Flask
+      document.getElementById("reg-form").submit();
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="AI-powered environmental prediction platform — weather forecasting and air quality index prediction using machine learning."
+    />
+    <title>
+      {% block title %}EnviroPredict — AI Weather Platform{% endblock %}
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    {% block head %}{% endblock %}
+  </head>
+
+  <body>
+    <canvas id="particle-canvas"></canvas>
+    <div class="floating-icons-container"></div>
+    <div class="cloud-layer">
+      <div class="cloud cloud-1"></div>
+      <div class="cloud cloud-2"></div>
+      <div class="cloud cloud-3"></div>
+    </div>
+
+    <nav class="navbar" id="navbar">
+      <a href="/main" class="nav-logo">
+        <span class="logo-icon">🚴</span>
+        <span class="logo-gradient">DeliveryPro</span>
+      </a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="/main">Home</a></li>
+        <li><a href="/weather">Weather</a></li>
+        <li><a href="/aqi">Air Quality</a></li>
+        <li>
+          <a href="/insurance" style="color: #34d399; font-weight: 700"
+            >🛡 Insurance</a
+          >
+        </li>
+        <li><a href="/about">About</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <li id="nav-user-info" style="display: none">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <div
+              id="nav-avatar"
+              style="
+                width: 34px;
+                height: 34px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #e23744, #c0392b);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 0.85rem;
+                font-weight: 800;
+                color: white;
+                flex-shrink: 0;
+                box-shadow: 0 4px 12px rgba(226, 55, 68, 0.4);
+              "
+            >
+              ?
+            </div>
+            <span
+              id="nav-username"
+              style="
+                font-size: 0.85rem;
+                color: var(--text-secondary);
+                max-width: 110px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                font-weight: 500;
+              "
+            ></span>
+          </div>
+        </li>
+        <li>
+          <button
+            id="signout-btn"
+            onclick="doSignOut()"
+            style="
+              display: none;
+              background: linear-gradient(
+                135deg,
+                rgba(226, 55, 68, 0.15),
+                rgba(192, 57, 43, 0.1)
+              );
+              border: 1px solid rgba(226, 55, 68, 0.35);
+              color: #e23744;
+              padding: 8px 18px;
+              border-radius: 50px;
+              font-family: 'Poppins', sans-serif;
+              font-weight: 700;
+              font-size: 0.8rem;
+              cursor: pointer;
+              transition: all 0.3s;
+              letter-spacing: 0.02em;
+            "
+          >
+            🚪 Sign Out
+          </button>
+        </li>
+      </ul>
+
+      <div class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </nav>
+
+    <main>
+      <div class="page-content">{% block content %}{% endblock %}</div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-content">
+        <p>© 2026 EnviroPredict — AI-Powered Environmental Intelligence</p>
+        <ul class="footer-links">
+          <li><a href="/about">About</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </div>
+    </footer>
+
+    {% block extra_canvas %}{% endblock %}
+
+    <script src="{{ url_for('static', filename='animations.js') }}"></script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+
+    {% block scripts %}{% endblock %}
+
+    <!-- Firebase only on non-login pages -->
+    {% if request.path != '/login' %}
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyB48xP5E2YWFldQkPpGUipw3NBTo5xQ3tk",
+        authDomain: "deliverypro-7ee5e.firebaseapp.com",
+        databaseURL: "https://deliverypro-7ee5e-default-rtdb.firebaseio.com",
+        projectId: "deliverypro-7ee5e",
+        storageBucket: "deliverypro-7ee5e.firebasestorage.app",
+        messagingSenderId: "582466626775",
+        appId: "1:582466626775:web:132d211aebf7a4a6873c92",
+        measurementId: "G-R4N0ENCG5H",
+      };
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      const auth = firebase.auth();
+
+      auth.onAuthStateChanged(function (user) {
+        const signoutBtn = document.getElementById("signout-btn");
+        const userInfo = document.getElementById("nav-user-info");
+        const navUsername = document.getElementById("nav-username");
+        const navAvatar = document.getElementById("nav-avatar");
+
+        if (user) {
+          signoutBtn.style.display = "block";
+          userInfo.style.display = "list-item";
+          const name = user.displayName || user.email.split("@")[0];
+          navUsername.textContent = name;
+          navAvatar.textContent = name.charAt(0).toUpperCase();
+        } else {
+          signoutBtn.style.display = "none";
+          userInfo.style.display = "none";
+        }
+      });
+
+      function doSignOut() {
+        const btn = document.getElementById("signout-btn");
+        btn.textContent = "⏳ Signing out...";
+        btn.disabled = true;
+        auth
+          .signOut()
+          .then(function () {
+            window.location.href = "/login";
+          })
+          .catch(function (error) {
+            console.error("Sign out error:", error);
+            btn.textContent = "🚪 Sign Out";
+            btn.disabled = false;
+          });
+      }
+    </script>
+    {% endif %}
+  </body>
+</html>

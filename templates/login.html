@@ -1,0 +1,1148 @@
+{% extends "base.html" %} {% block title %}Login — DeliveryPro | EnviroPredict{%
+endblock %} {% block head %}
+<style>
+  .nav-links {
+    display: none !important;
+  }
+  .nav-toggle {
+    display: none !important;
+  }
+</style>
+{% endblock %} {% block content %}
+<section class="predict-page">
+  <div style="text-align: center; margin-bottom: var(--space-xl)">
+    <p
+      style="
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: var(--space-sm);
+      "
+    >
+      Choose your platform
+    </p>
+    <div
+      style="
+        display: inline-flex;
+        background: var(--bg-glass);
+        border: 1px solid var(--border-glass);
+        border-radius: 50px;
+        padding: 4px;
+        gap: 4px;
+        backdrop-filter: blur(20px);
+      "
+    >
+      <button
+        id="btn-zomato"
+        onclick="setPlatform('zomato')"
+        style="
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 10px 24px;
+          border-radius: 50px;
+          border: none;
+          font-family: 'Poppins', sans-serif;
+          font-weight: 600;
+          font-size: 0.9rem;
+          cursor: pointer;
+          transition: all 0.3s;
+          background: linear-gradient(135deg, #e23744, #c0392b);
+          color: white;
+          box-shadow: 0 4px 20px rgba(226, 55, 68, 0.4);
+        "
+      >
+        🍕 Zomato
+      </button>
+      <button
+        id="btn-blinkit"
+        onclick="setPlatform('blinkit')"
+        style="
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 10px 24px;
+          border-radius: 50px;
+          border: none;
+          font-family: 'Poppins', sans-serif;
+          font-weight: 600;
+          font-size: 0.9rem;
+          cursor: pointer;
+          transition: all 0.3s;
+          background: transparent;
+          color: var(--text-secondary);
+        "
+      >
+        ⚡ Blinkit
+      </button>
+    </div>
+  </div>
+
+  <div class="form-card glass-card" id="auth-card" style="max-width: 460px">
+    <div style="text-align: center; margin-bottom: var(--space-xl)">
+      <span
+        id="auth-icon"
+        style="
+          font-size: 3rem;
+          display: block;
+          margin-bottom: var(--space-sm);
+          animation: floatSlow 4s ease-in-out infinite;
+          filter: drop-shadow(0 0 16px rgba(226, 55, 68, 0.5));
+        "
+        >🍕</span
+      >
+      <h2
+        style="
+          font-family: 'Poppins', sans-serif;
+          font-weight: 800;
+          font-size: 1.5rem;
+          background: var(--gradient-accent);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+        "
+      >
+        DeliveryPro
+      </h2>
+      <p
+        id="auth-tagline"
+        style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px"
+      >
+        Zomato Delivery Partner Hub
+      </p>
+    </div>
+
+    <div
+      style="
+        display: flex;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 10px;
+        padding: 4px;
+        margin-bottom: var(--space-xl);
+        position: relative;
+        overflow: hidden;
+      "
+    >
+      <div
+        id="tab-indicator"
+        style="
+          position: absolute;
+          top: 4px;
+          left: 4px;
+          width: calc(50% - 4px);
+          height: calc(100% - 8px);
+          background: var(--gradient-accent);
+          border-radius: 7px;
+          transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+          z-index: 0;
+        "
+      ></div>
+      <button
+        id="tab-signin"
+        onclick="switchTab('signin')"
+        style="
+          flex: 1;
+          padding: 10px;
+          background: transparent;
+          border: none;
+          font-family: 'Poppins', sans-serif;
+          font-weight: 600;
+          font-size: 0.9rem;
+          cursor: pointer;
+          border-radius: 8px;
+          position: relative;
+          z-index: 1;
+          color: var(--text-primary);
+          transition: color 0.2s;
+        "
+      >
+        Sign In
+      </button>
+      <button
+        id="tab-signup"
+        onclick="switchTab('signup')"
+        style="
+          flex: 1;
+          padding: 10px;
+          background: transparent;
+          border: none;
+          font-family: 'Poppins', sans-serif;
+          font-weight: 600;
+          font-size: 0.9rem;
+          cursor: pointer;
+          border-radius: 8px;
+          position: relative;
+          z-index: 1;
+          color: var(--text-muted);
+          transition: color 0.2s;
+        "
+      >
+        Sign Up
+      </button>
+    </div>
+
+    <!-- Error Banner -->
+    <div
+      id="auth-error"
+      style="
+        display: none;
+        background: rgba(248, 113, 113, 0.1);
+        border: 1px solid rgba(248, 113, 113, 0.3);
+        border-radius: var(--radius-md);
+        padding: 12px 16px;
+        margin-bottom: var(--space-md);
+        font-size: 0.85rem;
+        color: #f87171;
+        text-align: center;
+      "
+    ></div>
+
+    <!-- Success Banner -->
+    <div
+      id="auth-success"
+      style="
+        display: none;
+        background: rgba(52, 211, 153, 0.1);
+        border: 1px solid rgba(52, 211, 153, 0.3);
+        border-radius: var(--radius-md);
+        padding: 12px 16px;
+        margin-bottom: var(--space-md);
+        font-size: 0.85rem;
+        color: #34d399;
+        text-align: center;
+      "
+    ></div>
+
+    <!-- SIGN IN FORM -->
+    <div
+      id="signin-form"
+      style="display: flex; flex-direction: column; gap: var(--space-md)"
+    >
+      <div
+        style="
+          background: rgba(79, 172, 254, 0.07);
+          border: 1px solid rgba(79, 172, 254, 0.2);
+          border-radius: var(--radius-md);
+          padding: 12px 16px;
+          font-size: 0.82rem;
+          color: var(--text-secondary);
+          text-align: center;
+        "
+      >
+        🔐 Already registered? Sign in below. New user?
+        <button
+          type="button"
+          onclick="switchTab('signup')"
+          style="
+            background: none;
+            border: none;
+            color: var(--accent-cyan);
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 0;
+          "
+        >
+          Sign Up first →
+        </button>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0">
+        <label for="signin-email">📧 Email Address</label>
+        <input
+          type="email"
+          id="signin-email"
+          class="form-control"
+          placeholder="you@example.com"
+        />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0">
+        <label for="signin-pw">🔒 Password</label>
+        <div style="position: relative">
+          <input
+            type="password"
+            id="signin-pw"
+            class="form-control"
+            placeholder="Enter your password"
+            style="padding-right: 3rem"
+          />
+          <button
+            type="button"
+            onclick="togglePw('signin-pw',this)"
+            style="
+              position: absolute;
+              right: 12px;
+              top: 50%;
+              transform: translateY(-50%);
+              background: none;
+              border: none;
+              cursor: pointer;
+              font-size: 1.1rem;
+              opacity: 0.6;
+              padding: 0;
+            "
+          >
+            👁
+          </button>
+        </div>
+      </div>
+
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          font-size: 0.85rem;
+        "
+      >
+        <label
+          style="
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-secondary);
+            cursor: pointer;
+          "
+        >
+          <input
+            type="checkbox"
+            id="remember-me"
+            style="accent-color: var(--accent-blue); width: 14px; height: 14px"
+          />
+          Remember me
+        </label>
+        <button
+          type="button"
+          onclick="openForgot()"
+          style="
+            background: none;
+            border: none;
+            color: var(--accent-cyan);
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: inherit;
+            padding: 0;
+          "
+        >
+          Forgot Password?
+        </button>
+      </div>
+
+      <div class="form-submit" style="margin-top: 0">
+        <button
+          onclick="doSignIn()"
+          class="btn btn-glow"
+          id="signin-btn"
+          style="width: 100%; justify-content: center; padding: 16px"
+        >
+          Sign In →
+        </button>
+      </div>
+
+      <!-- Google Sign In -->
+      <div style="display: flex; align-items: center; gap: 12px">
+        <div
+          style="flex: 1; height: 1px; background: var(--border-glass)"
+        ></div>
+        <span style="font-size: 0.78rem; color: var(--text-muted)">or</span>
+        <div
+          style="flex: 1; height: 1px; background: var(--border-glass)"
+        ></div>
+      </div>
+
+      <button
+        onclick="doGoogleSignIn()"
+        type="button"
+        style="
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+          padding: 14px;
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid var(--border-glass);
+          border-radius: var(--radius-md);
+          color: var(--text-primary);
+          font-family: 'Poppins', sans-serif;
+          font-weight: 600;
+          font-size: 0.9rem;
+          cursor: pointer;
+          transition: all 0.3s;
+        "
+      >
+        <img
+          src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+          style="width: 20px; height: 20px"
+        />
+        Continue with Google
+      </button>
+
+      <p
+        style="
+          text-align: center;
+          font-size: 0.875rem;
+          color: var(--text-muted);
+        "
+      >
+        New here?
+        <button
+          type="button"
+          onclick="switchTab('signup')"
+          style="
+            background: none;
+            border: none;
+            color: var(--accent-cyan);
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 0;
+          "
+        >
+          Create an account →
+        </button>
+      </p>
+    </div>
+
+    <!-- SIGN UP FORM -->
+    <div
+      id="signup-form"
+      style="display: none; flex-direction: column; gap: var(--space-md)"
+    >
+      <div
+        style="
+          background: rgba(52, 211, 153, 0.07);
+          border: 1px solid rgba(52, 211, 153, 0.2);
+          border-radius: var(--radius-md);
+          padding: 12px 16px;
+          font-size: 0.82rem;
+          color: var(--text-secondary);
+          text-align: center;
+        "
+      >
+        ✅ New user? Fill below then complete worker registration.
+      </div>
+
+      <!-- Google Sign Up -->
+      <button
+        onclick="doGoogleSignIn()"
+        type="button"
+        style="
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+          padding: 14px;
+          background: rgba(255, 255, 255, 0.06);
+          border: 1px solid var(--border-glass);
+          border-radius: var(--radius-md);
+          color: var(--text-primary);
+          font-family: 'Poppins', sans-serif;
+          font-weight: 600;
+          font-size: 0.9rem;
+          cursor: pointer;
+          transition: all 0.3s;
+        "
+      >
+        <img
+          src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+          style="width: 20px; height: 20px"
+        />
+        Sign Up with Google
+      </button>
+
+      <div style="display: flex; align-items: center; gap: 12px">
+        <div
+          style="flex: 1; height: 1px; background: var(--border-glass)"
+        ></div>
+        <span style="font-size: 0.78rem; color: var(--text-muted)"
+          >or fill form below</span
+        >
+        <div
+          style="flex: 1; height: 1px; background: var(--border-glass)"
+        ></div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0">
+        <label for="su-name">👤 Full Name</label>
+        <input
+          type="text"
+          id="su-name"
+          class="form-control"
+          placeholder="As on Aadhar card"
+        />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0">
+        <label for="su-email">📧 Email Address</label>
+        <input
+          type="email"
+          id="su-email"
+          class="form-control"
+          placeholder="you@example.com"
+        />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0">
+        <label for="su-phone">📱 Phone Number</label>
+        <div style="display: flex">
+          <span
+            style="
+              background: rgba(79, 172, 254, 0.08);
+              border: 1px solid var(--border-glass);
+              border-right: none;
+              padding: 0 16px;
+              height: 48px;
+              display: flex;
+              align-items: center;
+              font-size: 0.9rem;
+              color: var(--text-secondary);
+              border-radius: 12px 0 0 12px;
+              white-space: nowrap;
+              flex-shrink: 0;
+            "
+            >+91</span
+          >
+          <input
+            type="tel"
+            id="su-phone"
+            class="form-control"
+            placeholder="98765 43210"
+            maxlength="10"
+            style="border-radius: 0 12px 12px 0"
+          />
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0">
+        <label for="su-pw">🔒 Password</label>
+        <div style="position: relative">
+          <input
+            type="password"
+            id="su-pw"
+            class="form-control"
+            placeholder="Min 6 characters"
+            style="padding-right: 3rem"
+            oninput="checkStrength(this)"
+          />
+          <button
+            type="button"
+            onclick="togglePw('su-pw',this)"
+            style="
+              position: absolute;
+              right: 12px;
+              top: 50%;
+              transform: translateY(-50%);
+              background: none;
+              border: none;
+              cursor: pointer;
+              font-size: 1.1rem;
+              opacity: 0.6;
+              padding: 0;
+            "
+          >
+            👁
+          </button>
+        </div>
+        <div
+          style="display: flex; align-items: center; gap: 8px; margin-top: 6px"
+        >
+          <div
+            style="
+              flex: 1;
+              height: 4px;
+              background: rgba(255, 255, 255, 0.08);
+              border-radius: 4px;
+              overflow: hidden;
+            "
+          >
+            <div
+              id="strength-bar"
+              style="
+                height: 100%;
+                width: 0%;
+                border-radius: 4px;
+                transition: width 0.4s, background 0.4s;
+              "
+            ></div>
+          </div>
+          <span
+            id="strength-lbl"
+            style="
+              font-size: 0.75rem;
+              color: var(--text-muted);
+              min-width: 48px;
+              text-align: right;
+            "
+            >Strength</span
+          >
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 0">
+        <label for="su-confirm">🔒 Confirm Password</label>
+        <div style="position: relative">
+          <input
+            type="password"
+            id="su-confirm"
+            class="form-control"
+            placeholder="Repeat your password"
+            style="padding-right: 3rem"
+            oninput="checkMatch(this)"
+          />
+          <button
+            type="button"
+            onclick="togglePw('su-confirm',this)"
+            style="
+              position: absolute;
+              right: 12px;
+              top: 50%;
+              transform: translateY(-50%);
+              background: none;
+              border: none;
+              cursor: pointer;
+              font-size: 1.1rem;
+              opacity: 0.6;
+              padding: 0;
+            "
+          >
+            👁
+          </button>
+        </div>
+        <span
+          id="match-msg"
+          style="font-size: 0.78rem; margin-top: 4px; display: block"
+        ></span>
+      </div>
+
+      <label
+        style="
+          display: flex;
+          align-items: flex-start;
+          gap: 8px;
+          font-size: 0.85rem;
+          color: var(--text-secondary);
+          cursor: pointer;
+          line-height: 1.5;
+        "
+      >
+        <input
+          type="checkbox"
+          id="terms-check"
+          style="
+            margin-top: 2px;
+            accent-color: var(--accent-blue);
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+          "
+        />
+        I agree to the
+        <a href="#" style="color: var(--accent-cyan)">Terms of Service</a> and
+        <a href="#" style="color: var(--accent-cyan)">Privacy Policy</a>
+      </label>
+
+      <div class="form-submit" style="margin-top: 0">
+        <button
+          onclick="doSignUp()"
+          class="btn btn-glow"
+          id="signup-btn"
+          style="width: 100%; justify-content: center; padding: 16px"
+        >
+          Create Account & Continue →
+        </button>
+      </div>
+
+      <p
+        style="
+          text-align: center;
+          font-size: 0.875rem;
+          color: var(--text-muted);
+        "
+      >
+        Already have an account?
+        <button
+          type="button"
+          onclick="switchTab('signin')"
+          style="
+            background: none;
+            border: none;
+            color: var(--accent-cyan);
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 0;
+          "
+        >
+          Sign In
+        </button>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div
+  id="forgot-overlay"
+  onclick="closeForgot(event)"
+  style="
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 14, 26, 0.88);
+    backdrop-filter: blur(10px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-xl);
+  "
+>
+  <div
+    class="glass-card"
+    style="
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      animation: pageEnter 0.3s ease-out;
+    "
+    onclick="event.stopPropagation()"
+  >
+    <button
+      onclick="document.getElementById('forgot-overlay').style.display='none';document.body.style.overflow='';"
+      style="
+        position: absolute;
+        top: var(--space-md);
+        right: var(--space-md);
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border-glass);
+        color: var(--text-secondary);
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      "
+    >
+      ✕
+    </button>
+    <span
+      style="
+        font-size: 3rem;
+        display: block;
+        margin-bottom: var(--space-md);
+        animation: floatSlow 3s ease-in-out infinite;
+      "
+      >🔑</span
+    >
+    <h3 style="font-size: 1.4rem; margin-bottom: var(--space-sm)">
+      Reset Password
+    </h3>
+    <p
+      style="
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-bottom: var(--space-xl);
+      "
+    >
+      Enter your email and we'll send a reset link.
+    </p>
+    <div
+      id="forgot-form-wrap"
+      style="display: flex; flex-direction: column; gap: var(--space-md)"
+    >
+      <div class="form-group" style="margin-bottom: 0; text-align: left">
+        <label for="forgot-email">📧 Email Address</label>
+        <input
+          type="email"
+          id="forgot-email"
+          class="form-control"
+          placeholder="your@email.com"
+        />
+      </div>
+      <div class="form-submit" style="margin-top: 0">
+        <button
+          onclick="doForgot()"
+          id="forgot-btn"
+          class="btn btn-glow"
+          style="width: 100%; justify-content: center; padding: 14px"
+        >
+          Send Reset Link
+        </button>
+      </div>
+    </div>
+    <div
+      id="forgot-success"
+      style="
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-md);
+        padding: var(--space-xl) 0;
+      "
+    >
+      <span style="font-size: 3rem">✅</span>
+      <p style="color: var(--text-secondary)">
+        Reset email sent! Check your inbox.
+      </p>
+      <button
+        onclick="document.getElementById('forgot-overlay').style.display='none';document.body.style.overflow='';"
+        class="btn btn-outline"
+      >
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<!-- Firebase SDK — only loaded on login page -->
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+<script>
+  // ── Firebase Config ───────────────────────────────────────
+  const firebaseConfig = {
+    apiKey: "AIzaSyB48xP5E2YWFldQkPpGUipw3NBTo5xQ3tk",
+    authDomain: "deliverypro-7ee5e.firebaseapp.com",
+    databaseURL: "https://deliverypro-7ee5e-default-rtdb.firebaseio.com",
+    projectId: "deliverypro-7ee5e",
+    storageBucket: "deliverypro-7ee5e.firebasestorage.app",
+    messagingSenderId: "582466626775",
+    appId: "1:582466626775:web:132d211aebf7a4a6873c92",
+    measurementId: "G-R4N0ENCG5H",
+  };
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  let currentPlatform = "zomato";
+
+  // ── SIGN UP ───────────────────────────────────────────────
+  function doSignUp() {
+    const name = document.getElementById("su-name").value.trim();
+    const email = document.getElementById("su-email").value.trim();
+    const phone = document.getElementById("su-phone").value.trim();
+    const password = document.getElementById("su-pw").value;
+    const confirm = document.getElementById("su-confirm").value;
+    const terms = document.getElementById("terms-check").checked;
+
+    if (!name) return showError("Please enter your full name.");
+    if (!email) return showError("Please enter your email address.");
+    if (!phone || phone.length < 10)
+      return showError("Please enter a valid 10-digit phone number.");
+    if (password.length < 6)
+      return showError("Password must be at least 6 characters.");
+    if (password !== confirm) return showError("Passwords do not match.");
+    if (!terms) return showError("Please accept the Terms of Service.");
+
+    const btn = document.getElementById("signup-btn");
+    btn.textContent = "⏳ Creating account...";
+    btn.disabled = true;
+    hideMessages();
+
+    auth
+      .createUserWithEmailAndPassword(email, password)
+      .then(function (userCredential) {
+        const user = userCredential.user;
+        user.updateProfile({ displayName: name });
+        try {
+          db.collection("workers")
+            .doc(user.uid)
+            .set({
+              uid: user.uid,
+              name: name,
+              email: email,
+              phone: "+91" + phone,
+              platform: currentPlatform,
+              registered_on: new Date().toISOString(),
+              status: "pending_verification",
+            });
+        } catch (e) {
+          console.log("Firestore save skipped:", e);
+        }
+        showSuccess("✅ Account created! Redirecting...");
+        setTimeout(function () {
+          window.location.href = "/worker_register";
+        }, 1500);
+      })
+      .catch(function (error) {
+        console.error("SignUp error:", error.code, error.message);
+        btn.textContent = "Create Account & Continue →";
+        btn.disabled = false;
+        showError(getFirebaseError(error.code));
+      });
+  }
+
+  // ── SIGN IN ───────────────────────────────────────────────
+  function doSignIn() {
+    const email = document.getElementById("signin-email").value.trim();
+    const password = document.getElementById("signin-pw").value;
+    const remember = document.getElementById("remember-me").checked;
+
+    if (!email) return showError("Please enter your email address.");
+    if (!password) return showError("Please enter your password.");
+
+    const btn = document.getElementById("signin-btn");
+    btn.textContent = "⏳ Signing in...";
+    btn.disabled = true;
+    hideMessages();
+
+    const persistence = remember
+      ? firebase.auth.Auth.Persistence.LOCAL
+      : firebase.auth.Auth.Persistence.SESSION;
+
+    auth
+      .setPersistence(persistence)
+      .then(function () {
+        return auth.signInWithEmailAndPassword(email, password);
+      })
+      .then(function () {
+        showSuccess("✅ Signed in! Redirecting...");
+        setTimeout(function () {
+          window.location.href = "/main";
+        }, 1000);
+      })
+      .catch(function (error) {
+        console.error("SignIn error:", error.code, error.message);
+        btn.textContent = "Sign In →";
+        btn.disabled = false;
+        showError(getFirebaseError(error.code));
+      });
+  }
+
+  // ── GOOGLE SIGN IN ────────────────────────────────────────
+  function doGoogleSignIn() {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+
+    auth
+      .signInWithPopup(provider)
+      .then(function (result) {
+        const user = result.user;
+        const isNew = result.additionalUserInfo.isNewUser;
+        if (isNew) {
+          try {
+            db.collection("workers")
+              .doc(user.uid)
+              .set({
+                uid: user.uid,
+                name: user.displayName || "",
+                email: user.email || "",
+                phone: "",
+                platform: currentPlatform,
+                registered_on: new Date().toISOString(),
+                status: "pending_verification",
+              });
+          } catch (e) {
+            console.log("Firestore save skipped:", e);
+          }
+          showSuccess("✅ Account created! Redirecting to registration...");
+          setTimeout(function () {
+            window.location.href = "/worker_register";
+          }, 1500);
+        } else {
+          showSuccess("✅ Signed in! Redirecting...");
+          setTimeout(function () {
+            window.location.href = "/main";
+          }, 1000);
+        }
+      })
+      .catch(function (error) {
+        console.error("Google error:", error.code, error.message);
+        if (error.code === "auth/popup-closed-by-user") {
+          showError("⚠️ Popup closed. Please try again.");
+        } else if (error.code === "auth/popup-blocked") {
+          showError(
+            "⚠️ Popup blocked. Please allow popups for 127.0.0.1 in browser settings."
+          );
+        } else {
+          showError(getFirebaseError(error.code));
+        }
+      });
+  }
+
+  // ── FORGOT PASSWORD ───────────────────────────────────────
+  function doForgot() {
+    const email = document.getElementById("forgot-email").value.trim();
+    if (!email) return showError("Please enter your email address.");
+
+    const btn = document.getElementById("forgot-btn");
+    btn.textContent = "⏳ Sending...";
+    btn.disabled = true;
+
+    auth
+      .sendPasswordResetEmail(email)
+      .then(function () {
+        document.getElementById("forgot-form-wrap").style.display = "none";
+        document.getElementById("forgot-success").style.display = "flex";
+      })
+      .catch(function (error) {
+        console.error("Forgot error:", error.code, error.message);
+        btn.textContent = "Send Reset Link";
+        btn.disabled = false;
+        showError(getFirebaseError(error.code));
+      });
+  }
+
+  // ── Firebase Error Messages ───────────────────────────────
+  function getFirebaseError(code) {
+    const errors = {
+      "auth/email-already-in-use":
+        "⚠️ This email is already registered. Please sign in.",
+      "auth/invalid-email": "⚠️ Invalid email address format.",
+      "auth/weak-password": "⚠️ Password must be at least 6 characters.",
+      "auth/user-not-found": "⚠️ No account found. Please sign up first.",
+      "auth/wrong-password": "⚠️ Incorrect password. Try again or reset it.",
+      "auth/invalid-credential":
+        "⚠️ Incorrect email or password. Please check and try again.",
+      "auth/too-many-requests":
+        "⚠️ Too many attempts. Please wait a few minutes.",
+      "auth/network-request-failed":
+        "⚠️ Network error. Check your internet connection.",
+      "auth/user-disabled": "⚠️ This account has been disabled.",
+      "auth/operation-not-allowed":
+        "⚠️ Email/Password not enabled. Enable it in Firebase Console.",
+    };
+    return (
+      errors[code] ||
+      "⚠️ Error (" + code + "). Check browser console (F12) for details."
+    );
+  }
+
+  // ── UI Helpers ────────────────────────────────────────────
+  function showError(msg) {
+    const el = document.getElementById("auth-error");
+    el.textContent = msg;
+    el.style.display = "block";
+    document.getElementById("auth-success").style.display = "none";
+  }
+
+  function showSuccess(msg) {
+    const el = document.getElementById("auth-success");
+    el.textContent = msg;
+    el.style.display = "block";
+    document.getElementById("auth-error").style.display = "none";
+  }
+
+  function hideMessages() {
+    document.getElementById("auth-error").style.display = "none";
+    document.getElementById("auth-success").style.display = "none";
+  }
+
+  // ── Platform Toggle ───────────────────────────────────────
+  const platforms = {
+    zomato: {
+      icon: "🍕",
+      tagline: "Zomato Delivery Partner Hub",
+      bg: "linear-gradient(135deg,#E23744,#c0392b)",
+      shadow: "rgba(226,55,68,0.4)",
+    },
+    blinkit: {
+      icon: "⚡",
+      tagline: "Blinkit Delivery Partner Hub",
+      bg: "linear-gradient(135deg,#F8C200,#1B6B3A)",
+      shadow: "rgba(248,194,0,0.4)",
+    },
+  };
+
+  function setPlatform(p) {
+    currentPlatform = p;
+    document.getElementById("auth-icon").textContent = platforms[p].icon;
+    document.getElementById("auth-tagline").textContent = platforms[p].tagline;
+    ["zomato", "blinkit"].forEach(function (k) {
+      const btn = document.getElementById("btn-" + k);
+      btn.style.background = k === p ? platforms[k].bg : "transparent";
+      btn.style.color = k === p ? "white" : "var(--text-secondary)";
+      btn.style.boxShadow =
+        k === p ? "0 4px 20px " + platforms[k].shadow : "none";
+    });
+  }
+
+  // ── Tab Switcher ──────────────────────────────────────────
+  function switchTab(t) {
+    const si = document.getElementById("signin-form");
+    const su = document.getElementById("signup-form");
+    const ti = document.getElementById("tab-indicator");
+    const ts = document.getElementById("tab-signin");
+    const tu = document.getElementById("tab-signup");
+    hideMessages();
+    if (t === "signin") {
+      si.style.display = "flex";
+      su.style.display = "none";
+      ti.style.transform = "translateX(0)";
+      ts.style.color = "var(--text-primary)";
+      tu.style.color = "var(--text-muted)";
+    } else {
+      si.style.display = "none";
+      su.style.display = "flex";
+      ti.style.transform = "translateX(100%)";
+      tu.style.color = "var(--text-primary)";
+      ts.style.color = "var(--text-muted)";
+    }
+  }
+
+  // ── Password Helpers ──────────────────────────────────────
+  function togglePw(id, btn) {
+    const el = document.getElementById(id);
+    el.type = el.type === "password" ? "text" : "password";
+    btn.textContent = el.type === "password" ? "👁" : "🙈";
+  }
+
+  function checkStrength(el) {
+    const v = el.value;
+    let s = 0;
+    if (v.length >= 6) s++;
+    if (/[A-Z]/.test(v)) s++;
+    if (/[0-9]/.test(v)) s++;
+    if (/[^A-Za-z0-9]/.test(v)) s++;
+    const colors = ["", "#f87171", "#fb923c", "#facc15", "#34d399"];
+    const labels = ["", "Weak", "Fair", "Good", "Strong"];
+    const bar = document.getElementById("strength-bar");
+    bar.style.width = s * 25 + "%";
+    bar.style.background = colors[s];
+    const lbl = document.getElementById("strength-lbl");
+    lbl.textContent = labels[s] || "Strength";
+    lbl.style.color = colors[s] || "var(--text-muted)";
+  }
+
+  function checkMatch(el) {
+    const pw = document.getElementById("su-pw").value;
+    const msg = document.getElementById("match-msg");
+    if (!el.value) {
+      msg.textContent = "";
+      return;
+    }
+    msg.textContent =
+      el.value === pw ? "✓ Passwords match" : "✗ Passwords do not match";
+    msg.style.color = el.value === pw ? "#34d399" : "#f87171";
+  }
+
+  // ── Forgot Modal ──────────────────────────────────────────
+  function openForgot() {
+    document.getElementById("forgot-overlay").style.display = "flex";
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeForgot(e) {
+    if (!e || e.target === document.getElementById("forgot-overlay")) {
+      document.getElementById("forgot-overlay").style.display = "none";
+      document.body.style.overflow = "";
+      document.getElementById("forgot-success").style.display = "none";
+      document.getElementById("forgot-form-wrap").style.display = "flex";
+    }
+  }
+</script>
+{% endblock %}

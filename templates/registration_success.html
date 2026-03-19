@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Submitted — DeliveryPro | EnviroPredict{% endblock %}
+
+{% block content %}
+<section class="predict-page">
+  <div class="form-card glass-card" style="max-width:480px;text-align:center;">
+    <span style="font-size:4rem;display:block;margin-bottom:var(--space-md);animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 20px rgba(79,172,254,0.4));">🎉</span>
+    <h2 style="font-size:1.8rem;margin-bottom:var(--space-sm);">You're all set, <span class="gradient-text">{{ name }}!</span></h2>
+    <p style="color:var(--text-secondary);margin-bottom:var(--space-xl);">
+      Your registration is submitted. Our team will verify your documents within
+      <strong style="color:var(--accent-cyan);">24–48 hours</strong>.
+      You'll receive an SMS and email once approved.
+    </p>
+    <div style="display:flex;flex-direction:column;gap:var(--space-md);margin-bottom:var(--space-xl);">
+      <div style="display:flex;align-items:center;gap:var(--space-md);background:rgba(52,211,153,0.07);border:1px solid rgba(52,211,153,0.2);border-radius:var(--radius-md);padding:var(--space-md);">
+        <span>✅</span><p style="font-size:0.9rem;color:var(--text-secondary);text-align:left;">Personal details saved</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:var(--space-md);background:rgba(52,211,153,0.07);border:1px solid rgba(52,211,153,0.2);border-radius:var(--radius-md);padding:var(--space-md);">
+        <span>📄</span><p style="font-size:0.9rem;color:var(--text-secondary);text-align:left;">Documents uploaded for review</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:var(--space-md);background:rgba(79,172,254,0.07);border:1px solid rgba(79,172,254,0.2);border-radius:var(--radius-md);padding:var(--space-md);">
+        <span>⏳</span><p style="font-size:0.9rem;color:var(--text-secondary);text-align:left;">Verification in progress (24–48 hrs)</p>
+      </div>
+    </div>
+    <div class="form-submit">
+      <a href="/" class="btn btn-glow" style="justify-content:center;">← Back to Home</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
